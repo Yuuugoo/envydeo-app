@@ -53,7 +53,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/check-ins/{checkIn}/photo', CheckInPhotoController::class)->name('check-ins.photo');
 
     Route::middleware('username')->group(function () {
-        Route::view('/feed', 'social.feed')->name('feed');
+        // Friends and Home are one page now; old links (notifications use ?tonight=) keep working.
+        Route::get('/feed', fn (\Illuminate\Http\Request $r) => redirect()->route('movie.index', $r->only('tonight')))->name('feed');
         Route::view('/people', 'social.people')->name('people');
         Route::view('/notifications', 'social.notifications')->name('notifications.index');
         Route::post('/push-subscriptions', [PushSubscriptionController::class, 'store'])->middleware('throttle:20,1')->name('push.store');

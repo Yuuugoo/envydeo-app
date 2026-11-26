@@ -98,7 +98,7 @@ class SocialTest extends TestCase
             $component->set('username', $bad)->call('save')->assertHasErrors('username');
         }
 
-        $component->set('next', 'https://evil.example.com/phish')->set('username', 'ana_r')->call('save')->assertRedirect(route('feed'));
+        $component->set('next', 'https://evil.example.com/phish')->set('username', 'ana_r')->call('save')->assertRedirect(route('movie.index'));
         $this->assertSame('ana_r', $user->fresh()->username);
     }
 

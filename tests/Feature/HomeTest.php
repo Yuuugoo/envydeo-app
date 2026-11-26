@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\Social\TonightHome;
+use App\Livewire\Social\Feed;
 use App\Models\Follow;
 use App\Models\MatchRoom;
 use App\Models\MovieNightEvent;
@@ -75,18 +75,29 @@ class HomeTest extends TestCase
         }
 
         $this->actingAs($ana)->get('/')->assertOk()
-            ->assertSee('What’s it going to be tonight?', false)
+            ->assertSee('What are you watching tonight, Ana?', false)->assertDontSee('What’s it going to be tonight?', false)
             ->assertSee('You both want to watch')
             ->assertSee('Movie 42')
             ->assertDontSee('Movie 43'); // nobody Ana follows saved it (Cara isn't followed)
 
-        Livewire::actingAs($ana)->test(TonightHome::class)->call('startNight', 43)->assertNoRedirect(); // no overlap → nothing
-        Livewire::actingAs($ana)->test(TonightHome::class)->call('startNight', 42)->assertRedirect();
+        Livewire::actingAs($ana)->test(Feed::class)->call('startNight', 43)->assertNoRedirect(); // no overlap → nothing
+        Livewire::actingAs($ana)->test(Feed::class)->call('startNight', 42)->assertRedirect();
 
         $room = MatchRoom::firstOrFail();
         $this->assertSame('watchlist', $room->source);
         Notification::assertSentTo($ben, MovieNightInvite::class);
         Notification::assertNotSentTo($cara, MovieNightInvite::class);
+    }
+
+    public function test_home_and_friends_are_one_page_and_old_feed_links_still_work(): void
+    {
+        $ana = $this->user('ana');
+
+        $this->actingAs($ana)->get('/')->assertOk()
+            ->assertSee('Watching tonight')->assertSee('You both want to watch')->assertSee('What friends are up to')
+            ->assertDontSee('>Friends<', false); // no separate Friends tab any more
+
+        $this->actingAs($ana)->get('/feed?tonight=12')->assertRedirect(route('movie.index', ['tonight' => 12]));
     }
 
     public function test_signed_in_users_without_a_profile_still_get_the_landing_page(): void

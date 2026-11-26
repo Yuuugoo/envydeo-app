@@ -46,7 +46,7 @@ class FollowButton extends Component
         $graph->block(auth()->user(), $target = $this->target());
         session()->flash('status', "You blocked @{$target->username}. They can’t see your profile or find you.");
 
-        return $this->redirectRoute('feed');
+        return $this->redirectRoute('movie.index');
     }
 
     public function unblock(SocialGraph $graph): void

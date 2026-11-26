@@ -79,7 +79,7 @@ class Onboarding extends Component
 
         return $host && in_array($scheme, ['http', 'https'], true) && strcasecmp($host, request()->getHost()) === 0
             ? $next
-            : route('feed');
+            : route('movie.index');
     }
 
     private function suggest(?string $name): string

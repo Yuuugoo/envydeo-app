@@ -22,7 +22,7 @@ class FriendCheckedIn extends SocialNotification
 
     protected function url(): string
     {
-        return route('feed', ['tonight' => $this->checkIn->id]);
+        return route('movie.index', ['tonight' => $this->checkIn->id]);
     }
 
     protected function tag(): ?string

@@ -1,10 +1,10 @@
 @php
     $navLinks = [
-        ['label' => auth()->user()?->username ? 'Tonight' : 'Home', 'icon' => 'home', 'href' => route('movie.index'), 'active' => request()->routeIs('movie.index')],
+        ['label' => 'Home', 'icon' => 'home', 'href' => route('movie.index'), 'active' => request()->routeIs('movie.index', 'feed')],
         ['label' => 'Movie Night', 'icon' => 'sparkles', 'href' => route('movie-night.index'), 'active' => request()->routeIs('movie-night.*')],
-        ...(auth()->check() ? [['label' => 'Friends', 'icon' => 'users', 'href' => route('feed'), 'active' => request()->routeIs('feed', 'people', 'profile.show', 'profile.connections')]] : []),
         ['label' => 'Movies', 'icon' => 'film', 'href' => route('movie.list'), 'active' => request()->routeIs('movie.list', 'movie.show')],
         ['label' => 'TV Shows', 'icon' => 'tv', 'href' => route('show.list'), 'active' => request()->routeIs('show.*')],
+        ['label' => 'Reviews', 'icon' => 'star-solid', 'href' => route('reviews.index'), 'active' => request()->routeIs('reviews.*')],
     ];
     if (auth()->check()) {
         $navLinks[] = ['label' => 'Watchlist', 'icon' => 'bookmark', 'href' => route('watchlist.index'), 'active' => request()->routeIs('watchlist.*')];
@@ -80,7 +80,7 @@
     </nav>
 
     {{-- Mobile / tablet drawer --}}
-    <div x-show="open" x-cloak class="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+    <div x-show="open" x-cloak class="fixed inset-0 z-[80] lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
         <div x-show="open" x-transition.opacity.duration.200ms @click="open = false" class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
 
         <div x-show="open"
@@ -95,15 +95,34 @@
             </div>
 
             @auth
-                <div class="mx-4 mb-2 flex items-center gap-3 rounded-2xl bg-white/5 p-3">
-                    @if ($avatar)
-                        <img src="{{ $avatar }}" alt="" class="size-11 rounded-full object-cover ring-2 ring-brand-500/60">
-                    @else
-                        <span class="grid size-11 place-items-center rounded-full bg-brand-700 font-bold text-white ring-2 ring-brand-500/60">{{ $initials }}</span>
-                    @endif
-                    <div class="min-w-0">
-                        <p class="truncate font-semibold text-white">{{ $user->name }}</p>
-                        <p class="truncate text-xs text-gray-400">{{ $user->email }}</p>
+                <div class="mx-4 mb-2 rounded-2xl bg-white/5 p-3">
+                    <div class="flex items-center gap-3">
+                        @if ($avatar)
+                            <img src="{{ $avatar }}" alt="" class="size-11 rounded-full object-cover ring-2 ring-brand-500/60">
+                        @else
+                            <span class="grid size-11 place-items-center rounded-full bg-brand-700 font-bold text-white ring-2 ring-brand-500/60">{{ $initials }}</span>
+                        @endif
+                        <div class="min-w-0">
+                            <p class="truncate font-semibold text-white">{{ $user->name }}</p>
+                            @if ($user->username)
+                                <p class="truncate text-xs font-semibold text-brand-300">{{ '@' . $user->username }}</p>
+                            @endif
+                            <p class="truncate text-xs text-gray-400">{{ $user->email }}</p>
+                        </div>
+                    </div>
+                    <div class="mt-3 grid grid-cols-2 gap-2">
+                        @if ($user->username)
+                            <a href="{{ $user->profileUrl() }}" class="flex items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-brand-500">
+                                <x-icon name="user" class="size-4" /> My profile
+                            </a>
+                            <a href="{{ route('people') }}" class="flex items-center justify-center gap-1.5 rounded-xl bg-white/10 px-3 py-2 text-sm font-semibold text-white ring-1 ring-white/10 transition hover:bg-white/15">
+                                <x-icon name="users" class="size-4" /> Find people
+                            </a>
+                        @else
+                            <a href="{{ route('welcome') }}" class="col-span-2 flex items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-brand-500">
+                                <x-icon name="user" class="size-4" /> Set up your profile
+                            </a>
+                        @endif
                     </div>
                 </div>
             @endauth
@@ -121,15 +140,9 @@
                 @endforeach
                 @auth
                     <li>
-                        <a href="{{ route('movie-night.us') }}" class="flex items-center gap-3 rounded-xl px-3 py-3 text-base font-semibold transition {{ request()->routeIs('movie-night.us') ? 'bg-brand-600/15 text-brand-300' : 'text-gray-200 hover:bg-white/5' }}">
-                            <x-icon name="heart" class="size-5" />
-                            “Us” rooms
-                        </a>
-                    </li>
-                    <li>
                         <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 rounded-xl px-3 py-3 text-base font-semibold transition {{ request()->routeIs('profile.*') ? 'bg-brand-600/15 text-brand-300' : 'text-gray-200 hover:bg-white/5' }}">
-                            <x-icon name="user" class="size-5" />
-                            Profile
+                            <x-icon name="adjustments" class="size-5" />
+                            Settings
                         </a>
                     </li>
                 @endauth
