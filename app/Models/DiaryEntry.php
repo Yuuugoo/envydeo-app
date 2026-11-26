@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 /** A logged watch: an optional Envydeo verdict (loved/good/meh/skip), "best with friends" tag and a short take. */
 class DiaryEntry extends Model
@@ -29,13 +30,20 @@ class DiaryEntry extends Model
 
     protected static function booted(): void
     {
-        static::deleting(fn (DiaryEntry $entry) => Activity::where('subject_type', $entry->getMorphClass())
-            ->where('subject_id', $entry->getKey())->delete());
+        static::deleting(function (DiaryEntry $entry) {
+            $entry->comments()->delete();
+            Activity::where('subject_type', $entry->getMorphClass())->where('subject_id', $entry->getKey())->delete();
+        });
     }
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function comments(): MorphMany
+    {
+        return $this->morphMany(Comment::class, 'commentable');
     }
 
     public function likes(): HasMany

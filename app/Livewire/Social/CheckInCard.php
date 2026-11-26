@@ -10,7 +10,7 @@ use App\Services\SocialGraph;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
-/** One "Tonight" check-in with one-tap reactions (no comments, Locket-style). Friends-only. */
+/** One "Tonight" check-in: one-tap reactions + comments. Friends-only. The owner can keep it past 24h. */
 class CheckInCard extends Component
 {
     #[Locked]
@@ -48,19 +48,28 @@ class CheckInCard extends Component
         $checkIn->user->notify(new CheckInReacted($viewer, $checkIn, $reaction));
     }
 
+    /** Owner: "Keep it" on my profile, or let it disappear after 24h (only while it's still live). */
+    public function toggleKeep(SocialGraph $graph): void
+    {
+        $checkIn = $this->checkIn($graph);
+        abort_unless($checkIn->user_id === auth()->id() && $checkIn->isLive(), 403);
+        $checkIn->update(['keep' => !$checkIn->keep]);
+    }
+
     public function delete(SocialGraph $graph)
     {
         $checkIn = $this->checkIn($graph);
         abort_unless($checkIn->user_id === auth()->id(), 403);
         $checkIn->delete();
 
-        return $this->redirectRoute('feed');
+        return $this->redirectRoute('movie.index');
     }
 
     private function checkIn(SocialGraph $graph): CheckIn
     {
         $checkIn = CheckIn::with('user')->findOrFail($this->checkInId);
         abort_unless($graph->canViewFriendsContent(auth()->user(), $checkIn->user), 403);
+        abort_if($checkIn->isGone(), 404); // "Just tonight" and over 24h old
 
         return $checkIn;
     }

@@ -29,7 +29,7 @@ class ReportsAdmin extends Component
         $report = Report::findOrFail($id);
         $target = $report->reportable;
 
-        if ($target instanceof CheckIn || $target instanceof DiaryEntry) {
+        if ($target instanceof CheckIn || $target instanceof DiaryEntry || $target instanceof \App\Models\Comment) {
             $target->delete();
         }
 

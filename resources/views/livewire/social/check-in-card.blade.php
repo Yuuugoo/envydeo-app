@@ -10,14 +10,22 @@
         <div class="min-w-0 flex-1 text-sm">
             <a href="{{ $checkIn->user->profileUrl() }}" class="font-bold text-white hover:text-brand-300">{{ $isOwner ? 'You' : $checkIn->user->name }}</a>
             <span class="text-gray-400">{{ $isOwner ? 'are' : 'is' }} watching</span>
-            <p class="text-xs text-gray-500">{{ $checkIn->created_at->diffForHumans() }} @if ($checkIn->isLive()) · <span class="font-semibold text-rose-300">Tonight</span> @endif</p>
+            <p class="text-xs text-gray-500">
+                {{ $checkIn->created_at->diffForHumans() }}
+                @if ($checkIn->isLive()) · <span class="font-semibold text-rose-300">Tonight</span> @endif
+                @if ($checkIn->keep) · <span class="font-semibold text-sky-300" title="Stays on the profile after 24 hours">📌 Kept</span>
+                @elseif ($isOwner && $checkIn->isLive()) · <span title="Deleted when the 24 hours are up">disappears {{ $checkIn->expires_at->diffForHumans() }}</span> @endif
+            </p>
         </div>
         <div x-data="{ open: false }" class="relative">
             <button type="button" @click="open = !open" class="grid size-8 place-items-center rounded-full text-gray-400 hover:bg-white/10 hover:text-white" aria-label="Check-in options">
                 <svg class="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
             </button>
-            <div x-show="open" x-cloak @click.outside="open = false" class="absolute right-0 z-30 mt-1 w-44 rounded-xl bg-ink-850 p-1.5 shadow-2xl ring-1 ring-white/10">
+            <div x-show="open" x-cloak @click.outside="open = false" class="absolute right-0 z-30 mt-1 w-56 rounded-xl bg-ink-850 p-1.5 shadow-2xl ring-1 ring-white/10">
                 @if ($isOwner)
+                    @if ($checkIn->isLive())
+                        <button type="button" wire:click="toggleKeep" @click="open = false" class="w-full rounded-lg px-3 py-2 text-left text-sm text-gray-200 hover:bg-white/5">{{ $checkIn->keep ? 'Let it disappear after 24h' : '📌 Keep it on my profile' }}</button>
+                    @endif
                     <button type="button" wire:click="delete" wire:confirm="Delete this check-in?" class="w-full rounded-lg px-3 py-2 text-left text-sm text-red-300 hover:bg-white/5">Delete</button>
                 @else
                     <button type="button" @click="open = false; $dispatch('open-report', { type: 'check_in', id: {{ $checkIn->id }} })" class="w-full rounded-lg px-3 py-2 text-left text-sm text-gray-200 hover:bg-white/5">Report</button>
@@ -55,7 +63,7 @@
                     @endforeach
                 </ul>
             @else
-                <p class="text-xs text-gray-500">No reactions yet. Your friends will see this for 24 hours.</p>
+                <p class="text-xs text-gray-500">No reactions yet.{{ $checkIn->keep ? '' : ' Friends can see this until it disappears.' }}</p>
             @endif
         @else
             <div class="flex flex-wrap items-center gap-1.5">
@@ -74,4 +82,9 @@
             </div>
         @endif
     </footer>
+
+    {{-- Comments (friends-only, like the check-in) --}}
+    <div class="border-t border-white/5 px-4 pb-3 pt-2">
+        <livewire:social.comments type="check_in" :target-id="$checkIn->id" :key="'cm-ci-' . $checkIn->id . '-' . $variant" />
+    </div>
 </article>

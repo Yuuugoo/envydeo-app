@@ -163,7 +163,7 @@
                                 @endforeach
                             </ul>
                         @else
-                            <x-empty-state icon="sparkles" title="No check-ins yet" />
+                            <x-empty-state icon="sparkles" title="Nothing here yet" message="Check-ins posted with “Keep it” stay here after their 24 hours. “Just tonight” ones disappear." />
                         @endif
                     </section>
                 @endif

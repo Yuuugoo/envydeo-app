@@ -8,7 +8,8 @@
 
 @switch ($activity->type)
     @case('checked_in')
-        @if ($activity->subject)
+        {{-- "Just tonight" check-ins vanish after 24h (even before the hourly cleanup deletes them) --}}
+        @if ($activity->subject && !$activity->subject->isGone())
             <livewire:social.check-in-card :check-in-id="$activity->subject_id" :key="'feed-ci-' . $activity->subject_id" />
         @endif
         @break
