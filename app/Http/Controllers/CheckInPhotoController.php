@@ -14,7 +14,8 @@ class CheckInPhotoController extends Controller
     {
         $allowed = $graph->canViewFriendsContent($request->user(), $checkIn->user)
             || ($request->user()?->can('moderate') ?? false); // moderators reviewing a report
-        abort_unless($checkIn->photo_path && $allowed, 404);
+        // A "Just tonight" check-in is gone after 24h, even before the hourly cleanup deletes the file.
+        abort_unless($checkIn->photo_path && $allowed && !$checkIn->isGone(), 404);
 
         $disk = Storage::disk(CheckIn::PHOTO_DISK);
         abort_unless($disk->exists($checkIn->photo_path), 404);

@@ -49,4 +49,8 @@
             @endauth
         @endif
     </div>
+
+    <div class="mt-2 border-t border-white/5 pt-2">
+        <livewire:social.comments type="diary_entry" :target-id="$entry->id" :key="'cm-de-' . $entry->id" />
+    </div>
 </article>

@@ -7,13 +7,11 @@
  */
 const THRESHOLD = 110; // px of horizontal drag needed to decide
 
-export default ({ cards = [], genres = {}, persistent = false, demo = false } = {}) => ({
+export default ({ cards = [], genres = {}, demo = false } = {}) => ({
     cards,
     genres,
-    persistent, // "Us" rooms keep swiping after a match
     demo, // landing-page demo: no server, likes are kept locally
     likes: [],
-    toast: null, // title of a fresh match, shown briefly in "Us" rooms
     index: 0,
     dx: 0,
     dy: 0,
@@ -89,12 +87,7 @@ export default ({ cards = [], genres = {}, persistent = false, demo = false } = 
             this.$wire
                 .vote(card.id, liked)
                 .then((result) => {
-                    if (!result) return;
-                    if (result.matched && this.persistent) {
-                        this.toast = result.title || 'New match';
-                        setTimeout(() => (this.toast = null), 3500);
-                    }
-                    if (result.refresh) this.$wire.$refresh();
+                    if (result?.refresh) this.$wire.$refresh();
                 })
                 .catch(() => {});
         }

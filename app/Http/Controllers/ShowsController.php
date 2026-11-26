@@ -14,11 +14,19 @@ class ShowsController extends Controller
     {
         $page = max(1, min(500, (int) request()->get('page', 1)));
 
-        $popularTV = $this->tmdb->get('/trending/tv/day', ['page' => $page], Tmdb::HOUR);
+        $genres = $this->tmdb->tvGenres();
+        $genre = (int) request()->get('genre');
+        $genre = $genres->has($genre) ? $genre : null;
+
+        // No genre: trending today. With a genre: the most popular shows in it.
+        $popularTV = $genre
+            ? $this->tmdb->get('/discover/tv', ['with_genres' => $genre, 'sort_by' => 'popularity.desc', 'vote_count.gte' => 20, 'include_adult' => 'false', 'page' => $page], Tmdb::HOURS_6)
+            : $this->tmdb->get('/trending/tv/day', ['page' => $page], Tmdb::HOUR);
 
         return view('shows.index', [
             'popularTV' => ['results' => $popularTV['results'] ?? []] + $popularTV,
-            'genres' => $this->tmdb->tvGenres(),
+            'genres' => $genres,
+            'genre' => $genre,
             'totalPages' => min($popularTV['total_pages'] ?? 1, 500),
             'currentPage' => $popularTV['page'] ?? $page,
         ]);

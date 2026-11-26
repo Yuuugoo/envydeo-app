@@ -23,20 +23,14 @@ use Livewire\Component;
  * One Movie Night room. Everyone polls every 2s for lobby/progress/match updates;
  * swiping happens client-side (Alpine) and each decision is sent with vote().
  *
- * A movie is a match as soon as every participant in the room has liked it.
- * Regular rooms end at the first match; "Us" rooms (is_persistent) keep collecting
- * matches into "Our matches" and refill the deck automatically.
+ * A movie is a match as soon as every participant in the room has liked it; the room ends there.
  */
 class Room extends Component
 {
-    private const REFILL_BELOW = 5; // "Us" rooms: deal more when someone has fewer cards left than this
-
     #[Locked]
     public int $roomId;
 
     public string $joinName = '';
-
-    public string $tab = 'swipe'; // "Us" rooms: swipe | matches
 
     public function mount(MatchRoom $room): void
     {
@@ -52,12 +46,6 @@ class Room extends Component
         if ($this->me($room)) {
             return;
         }
-        if ($room->is_persistent && !auth()->check()) {
-            $this->addError('joinName', 'Sign in to join an “Us” room, so it remembers you on every device.');
-
-            return;
-        }
-
         $this->validate(['joinName' => ['required', 'string', 'max:30']], [], ['joinName' => 'your name']);
 
         if ($room->participants()->count() >= $room->maxParticipants()) {
@@ -88,7 +76,7 @@ class Room extends Component
 
     /** Called from the swipe deck. Renderless so swiping stays instant; polling picks up changes. */
     #[Renderless]
-    public function vote(int $tmdbId, bool $liked, MovieNightRooms $rooms): array
+    public function vote(int $tmdbId, bool $liked): array
     {
         $room = $this->room();
         $me = $this->me($room);
@@ -104,24 +92,14 @@ class Room extends Component
 
         $matched = $liked && $this->checkForMatch($room, $tmdbId);
 
-        // "Us" rooms never run dry: top the deck up when this person is close to the end.
-        $refilled = false;
-        if ($room->is_persistent && $this->remainingFor($room, $me) < self::REFILL_BELOW) {
-            $refilled = $rooms->dealMore($room) > 0;
-        }
-
-        return [
-            'matched' => $matched,
-            'title' => $matched ? ($room->candidate($tmdbId)['title'] ?? null) : null,
-            'refresh' => $matched || $refilled,
-        ];
+        return ['matched' => $matched, 'refresh' => $matched];
     }
 
     /** Host settles it when the deck ran out without a unanimous like. */
     public function pick(int $tmdbId): void
     {
         $room = $this->room();
-        if ($this->me($room)?->is_host && !$room->is_persistent && $room->status !== 'matched' && $room->candidate($tmdbId)) {
+        if ($this->me($room)?->is_host && $room->status !== 'matched' && $room->candidate($tmdbId)) {
             $this->recordResult($room, $tmdbId);
             $room->update(['status' => 'matched', 'matched_tmdb_id' => $tmdbId]);
             MovieNightEvent::record('matched', $room, ['how' => 'host_pick', 'tmdb_id' => $tmdbId] + $this->matchMeta($room));
@@ -147,7 +125,7 @@ class Room extends Component
     public function newRound(MovieNightRooms $rooms): void
     {
         $room = $this->room();
-        if (!$this->me($room)?->is_host || $room->is_persistent) {
+        if (!$this->me($room)?->is_host) {
             return;
         }
 
@@ -164,18 +142,6 @@ class Room extends Component
             ]);
         });
         MovieNightEvent::record('started', $room, ['participants' => $room->participants()->count(), 'round' => 'again']);
-    }
-
-    /** "Us" rooms: tick a match off once you've watched it (or untick). */
-    public function toggleWatched(int $resultId): void
-    {
-        $room = $this->room();
-        if (!$room->is_persistent || !$this->me($room)) {
-            return;
-        }
-
-        $result = $room->results()->findOrFail($resultId);
-        $result->update(['watched_at' => $result->watched_at ? null : now()]);
     }
 
     /** Social: invite a mutual friend straight into this room (notification + push). Once per friend per hour. */
@@ -222,7 +188,6 @@ class Room extends Component
         }
 
         $myVotedIds = $me ? $me->votes()->pluck('tmdb_id')->map(fn ($id) => (int) $id)->all() : [];
-        $results = $room->is_persistent ? $room->results()->latest()->get() : collect();
 
         return view('livewire.movie-night.room', [
             'room' => $room,
@@ -238,15 +203,14 @@ class Room extends Component
                 ? app(MovieNightDealer::class)->whereToWatch($room->matched_tmdb_id, $room->filters['region'] ?? 'US')
                 : null,
             'topPicks' => $status === 'exhausted' ? $this->topPicks($room) : collect(),
-            'results' => $results,
             'shareUrl' => route('movie-night.show', $room->code),
-            'qrSvg' => $status === 'lobby' || $room->is_persistent ? $this->qrSvg(route('movie-night.show', $room->code)) : null,
+            'qrSvg' => $status === 'lobby' ? $this->qrSvg(route('movie-night.show', $room->code)) : null,
             'regionName' => MovieNightDealer::REGIONS[$room->filters['region'] ?? 'US'] ?? null,
             'invitable' => $this->invitableFriends($room, $participants),
         ]);
     }
 
-    /** Mutual friends of the signed-in viewer who aren't in the room yet (lobby / "Us" waiting). */
+    /** Mutual friends of the signed-in viewer who aren't in the room yet. */
     private function invitableFriends(MatchRoom $room, $participants)
     {
         $viewer = auth()->user();
@@ -272,32 +236,14 @@ class Room extends Component
         return $room->participantFor(session(MatchRoom::sessionKey($room->id)), auth()->user());
     }
 
-    private function remainingFor(MatchRoom $room, MatchParticipant $me): int
-    {
-        return count($room->candidates) - $me->votes()->count();
-    }
-
     /** A match happens when every participant has liked the same movie. */
     private function checkForMatch(MatchRoom $room, int $tmdbId): bool
     {
         $needed = $room->participants()->count();
-        if ($room->is_persistent) {
-            // "Us" rooms are for two: the creator can swipe ahead, matches appear once the partner agrees.
-            $needed = max(MatchRoom::MAX_US_PARTICIPANTS, $needed);
-        }
         $likes = $room->votes()->where('tmdb_id', $tmdbId)->where('liked', true)->count();
 
         if ($likes < $needed) {
             return false;
-        }
-
-        if ($room->is_persistent) {
-            $isNew = $this->recordResult($room, $tmdbId);
-            if ($isNew) {
-                MovieNightEvent::record('matched', $room, ['how' => 'unanimous', 'kind' => 'us', 'participants' => $needed, 'tmdb_id' => $tmdbId]);
-            }
-
-            return $isNew;
         }
 
         // Conditional update so two simultaneous final likes can't both "win".

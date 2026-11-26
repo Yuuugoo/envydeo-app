@@ -187,11 +187,11 @@
             <p class="mt-1.5 text-sm leading-relaxed text-gray-400">One tap to say how it was, plus “best with friends” for group picks. Your friends’ verdicts show up on every movie, right next to where to stream it.</p>
         </article>
 
-        {{-- Us --}}
-        <article class="flex flex-col rounded-3xl bg-gradient-to-br from-rose-500/15 via-ink-900 to-ink-900 p-6 ring-1 ring-rose-400/15">
-            <div aria-hidden="true" class="flex items-center gap-2 text-3xl">💑 <span class="text-base font-bold text-rose-200">+ “Our matches”</span></div>
-            <h3 class="mt-6 text-xl font-bold text-white">An “Us” room for two</h3>
-            <p class="mt-1.5 text-sm leading-relaxed text-gray-400">For couples and roommates: swipe whenever you’re bored, and every movie you both like lands in a shared list for later.</p>
+        {{-- Watchlist Showdown --}}
+        <article class="flex flex-col rounded-3xl bg-gradient-to-br from-amber-500/10 via-ink-900 to-ink-900 p-6 ring-1 ring-amber-400/15">
+            <div aria-hidden="true" class="flex items-center gap-2 text-3xl">🔖 <span class="text-base font-bold text-amber-200">× your friends’ lists</span></div>
+            <h3 class="mt-6 text-xl font-bold text-white">Watchlist Showdown</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-gray-400">Everyone’s “someday” lists in one deck, with the movies the most people saved first. Finally watch the stuff you all keep meaning to.</p>
         </article>
     </div>
 </section>

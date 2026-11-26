@@ -26,6 +26,9 @@
                 @elseif ($target instanceof \App\Models\DiaryEntry)
                     <p><strong>{{ '@' . $target->user->username }}</strong> on {{ $target->movie['title'] ?? '' }}</p>
                     <p class="mt-1 whitespace-pre-line text-gray-400">{{ $target->review }}</p>
+                @elseif ($target instanceof \App\Models\Comment)
+                    <p><strong>{{ '@' . ($target->user?->username ?? 'unknown') }}</strong> commented on {{ '@' . ($target->commentable?->user?->username ?? 'unknown') }}’s {{ $target->commentable_type === (new \App\Models\CheckIn)->getMorphClass() ? 'check-in' : 'take' }}:</p>
+                    <p class="mt-1 text-gray-400">“{{ $target->body }}”</p>
                 @elseif ($target instanceof \App\Models\User)
                     <a href="{{ $target->profileUrl() }}" class="font-semibold text-brand-300">{{ $target->name }} ({{ '@' . $target->username }})</a>
                     <p class="mt-1 text-gray-400">{{ $target->bio }}</p>

@@ -12,6 +12,7 @@ use App\Http\Controllers\SearchController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\WatchlistController;
 use App\Http\Controllers\WatchAlongController;
+use App\Http\Controllers\ReviewsController;
 use App\Http\Controllers\OAuthProviderController;
 
 Route::get('/', [MovieController::class, 'index'])->name('movie.index');
@@ -34,6 +35,7 @@ Route::get('/shows', [ShowsController::class, 'list'])->name('show.list');
 Route::get('/shows/{id}', [ShowsController::class, 'show'])->whereNumber('id')->name('show.show');
 
 Route::get('/search', [SearchController::class, 'results'])->name('search.results');
+Route::get('/reviews', [ReviewsController::class, 'index'])->name('reviews.index');
 
 // "Where to watch" country picker: remembered for a year; "auto" goes back to IP detection.
 Route::post('/region', function (\Illuminate\Http\Request $request, \App\Services\ViewerRegion $regions) {
@@ -51,7 +53,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/check-ins/{checkIn}/photo', CheckInPhotoController::class)->name('check-ins.photo');
 
     Route::middleware('username')->group(function () {
-        Route::view('/feed', 'social.feed')->name('feed');
+        // Friends and Home are one page now; old links (notifications use ?tonight=) keep working.
+        Route::get('/feed', fn (\Illuminate\Http\Request $r) => redirect()->route('movie.index', $r->only('tonight')))->name('feed');
         Route::view('/people', 'social.people')->name('people');
         Route::view('/notifications', 'social.notifications')->name('notifications.index');
         Route::post('/push-subscriptions', [PushSubscriptionController::class, 'store'])->middleware('throttle:20,1')->name('push.store');
@@ -82,8 +85,6 @@ Route::prefix('movie-night')->name('movie-night.')->group(function () {
 
     Route::middleware('auth')->group(function () {
         Route::post('/watchlist', [MovieNightController::class, 'watchlist'])->middleware('throttle:20,1')->name('watchlist');
-        Route::get('/us', [MovieNightController::class, 'us'])->name('us');
-        Route::post('/us', [MovieNightController::class, 'createUs'])->middleware('throttle:10,1')->name('us.create');
         Route::get('/stats', MovieNightStatsController::class)->middleware('can:view-movie-night-stats')->name('stats');
     });
 

@@ -10,14 +10,14 @@ use RuntimeException;
 
 /**
  * Creates Movie Night rooms and deals their decks. Shared by the create form,
- * "Decide for me", themed decks, Watchlist Showdown and "Us" rooms.
+ * "Decide for me", themed decks and Watchlist Showdown.
  */
 class MovieNightRooms
 {
     public function __construct(private MovieNightDealer $dealer) {}
 
     /**
-     * @param  array{filters?: array, theme?: ?string, source?: string, persistent?: bool, start?: bool}  $options
+     * @param  array{filters?: array, theme?: ?string, source?: string, start?: bool}  $options
      *
      * @throws RuntimeException with a user-facing message when no deck can be dealt
      */
@@ -27,7 +27,6 @@ class MovieNightRooms
         $theme = $options['theme'] ?? null;
         $filters = ($options['filters'] ?? []) + ['region' => app(ViewerRegion::class)->resolveForMovieNight(request()), 'genres' => [], 'providers' => []];
         $filters['theme'] = $theme;
-        $persistent = (bool) ($options['persistent'] ?? false);
         $start = (bool) ($options['start'] ?? false);
 
         if ($source === 'watchlist') {
@@ -50,18 +49,20 @@ class MovieNightRooms
             'status' => $start ? 'voting' : 'lobby',
             'source' => $source,
             'theme' => $theme,
-            'is_persistent' => $persistent,
             'filters' => $filters,
             'candidates' => $deck,
             'next_page' => MovieNightDealer::PAGES_PER_DEAL + 1,
             'started_at' => $start ? now() : null,
-            'expires_at' => $persistent ? null : now()->addHours(MatchRoom::LIFETIME_HOURS),
+            'expires_at' => now()->addHours(MatchRoom::LIFETIME_HOURS),
         ]);
 
         [, $token] = $room->addParticipant($hostName, isHost: true, userId: $user?->getKey());
         session()->put(MatchRoom::sessionKey($room->id), $token);
 
-        $kind = $persistent ? 'us' : ($start ? 'solo' : 'group');
+        $kind = $start ? 'solo' : 'group';
+        if ($start && $user) {
+            $this->closeOldSoloRooms($user, $room);
+        }
         MovieNightEvent::record('room_created', $room, array_filter(['kind' => $kind, 'theme' => $theme, 'source' => $source]));
         if ($start) {
             MovieNightEvent::record('started', $room, ['participants' => 1]);
@@ -71,6 +72,19 @@ class MovieNightRooms
     }
 
     /** More cards for a room (discover rooms only; watchlist decks are finite). Returns how many were added. */
+    /**
+     * "Decide for me" rooms are throwaway: starting a new one closes this person's older
+     * solo rooms that never got anyone else in them, so they don't pile up.
+     */
+    private function closeOldSoloRooms(User $user, MatchRoom $keep): void
+    {
+        MatchRoom::active()
+            ->whereKeyNot($keep->getKey())
+            ->whereHas('participants', fn ($q) => $q->where('user_id', $user->getKey())->where('is_host', true))
+            ->has('participants', '=', 1)
+            ->update(['expires_at' => now()]);
+    }
+
     public function dealMore(MatchRoom $room): int
     {
         if ($room->source === 'watchlist') {

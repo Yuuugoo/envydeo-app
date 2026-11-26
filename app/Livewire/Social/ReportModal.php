@@ -3,6 +3,7 @@
 namespace App\Livewire\Social;
 
 use App\Models\CheckIn;
+use App\Models\Comment;
 use App\Models\DiaryEntry;
 use App\Models\Report;
 use App\Models\User;
@@ -15,7 +16,7 @@ use Livewire\Component;
 /** Global "Report" sheet for users, check-ins and reviews (opened with the `open-report` browser event). */
 class ReportModal extends Component
 {
-    public const TYPES = ['user' => User::class, 'check_in' => CheckIn::class, 'diary_entry' => DiaryEntry::class];
+    public const TYPES = ['user' => User::class, 'check_in' => CheckIn::class, 'diary_entry' => DiaryEntry::class, 'comment' => Comment::class];
 
     public bool $open = false;
 
@@ -54,8 +55,10 @@ class ReportModal extends Component
         $target = (self::TYPES[$data['type']])::findOrFail($this->targetId);
         $owner = $target instanceof User ? $target : $target->user;
 
-        // You can only report things you can actually see.
+        // You can only report things you can actually see (a comment: if you can see its post).
+        $post = $target instanceof Comment ? $target->commentable : null;
         $visible = match (true) {
+            $target instanceof Comment => $post && ($post instanceof CheckIn ? $graph->canViewFriendsContent($reporter, $post->user) : $graph->canViewProfile($reporter, $post->user)),
             $target instanceof CheckIn => $graph->canViewFriendsContent($reporter, $owner),
             $target instanceof DiaryEntry => $graph->canViewProfile($reporter, $owner),
             default => true,

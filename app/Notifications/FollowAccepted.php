@@ -11,6 +11,6 @@ class FollowAccepted extends SocialNotification
 
     protected function url(): string
     {
-        return $this->actor->profileUrl() ?? route('feed');
+        return $this->actor->profileUrl() ?? route('movie.index');
     }
 }

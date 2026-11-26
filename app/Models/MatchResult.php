@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** A movie every participant liked. "Us" rooms collect these into "Our matches". */
+/** The movie a room matched on (every participant liked it, or the host picked it). */
 class MatchResult extends Model
 {
     protected $fillable = ['match_room_id', 'tmdb_id', 'movie', 'watched_at'];

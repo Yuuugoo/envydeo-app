@@ -70,7 +70,7 @@ resources/
     layouts/app|guest.blade.php      Breeze component layouts (<x-app-layout>/<x-guest-layout>)
     layouts/nav.blade.php            top nav + DaisyUI mobile drawer; footer.blade.php
     index.blade.php                  HOME for visitors: Movie Night landing (demo deck, moods, most matched)
-    home/tonight.blade.php           HOME for signed-in users: Livewire social.tonight-home
+    home/tonight.blade.php           HOME for signed-in users: Livewire social.feed (home + friends feed in one)
     movies/index|details.blade.php   now-playing grid w/ pagination; movie page (where to watch, trailer, tabs)
     shows/index|details.blade.php    trending TV grid; show page (episodes by season, similar, images)
     results.blade.php                search results with media-type / sort filters
@@ -108,11 +108,18 @@ public/img/logo/                     Envydeo logos; public/build = Vite output (
   - Hero copy plus a **playable demo deck**: `swipeDeck({ demo: true })`. Likes stay in the browser, and after 3 likes it shows "Swipe with friends". The cards come from `/trending/movie/week`, cached 6h (`home:demo-deck`).
   - "How a movie night works", mood presets (`MovieNightThemes`, posting to `/movie-night/quick`), and a "Movie night doesn't end at the match" feature trio.
   - **Most matched this week:** built from anonymous `matched` events, whose `meta.tmdb_id` is recorded in `Room`. It is cached 1h (`home:most-matched`) and needs at least 4 titles; otherwise one popular poster row is shown instead.
-- **Signed-in users with a username** get `home/tonight.blade.php`, which holds the Livewire `social.tonight-home`:
-  - Quick actions and the friends' live check-in strip.
-  - **"You both want to watch":** watchlist overlaps with the people you follow. `startNight()` creates a `source=watchlist` room and sends `MovieNightInvite` to those people; it is rate-limited.
-  - Your open rooms, a short "Lately with friends" slice of the feed, and one popular row.
-- Nav order is Tonight/Home, Movie Night, Friends (`/feed`), Movies, TV Shows. The mobile tab bar is Tonight, Movie Night, +, Friends, Profile.
+- **Signed-in users with a username** get `home/tonight.blade.php`. **Home and the friends feed are one page:** the Livewire `social.feed` (`App\Livewire\Social\Feed`) renders, in order:
+  - A "What are you watching tonight, {name}?" post bar, which opens the check-in sheet. There's no greeting or Movie Night buttons; the Movie Night tab covers those.
+  - The friends' "Tonight" stories with the story viewer (`?tonight={checkInId}` opens one).
+  - "Your rooms" (only rooms with other people in them), then the friends feed: 10 posts, with Load more adding 10 at a time.
+  - The sidebar (it stacks below the feed on phones) holds:
+    - Your profile card (desktop only).
+    - **"You both want to watch":** watchlist overlaps with the people you follow. `startNight()` creates a `source=watchlist` room and sends `MovieNightInvite` to those people; it is rate-limited.
+    - People to follow.
+  - There is no catalogue row on Home.
+  - `/feed` (route name `feed`) only redirects to `/`, keeping `?tonight`, so old notification links still work.
+- Nav order is Home, Movie Night, Movies, TV Shows, Reviews. The mobile tab bar is Home, Movie Night, +, Reviews, Profile.
+- **Footer:** on phones it shows only the logo, the copyright and the required TMDB / DB-IP credits. The description and link columns appear from `md` up.
 
 ## Movie Night Matcher (`/movie-night`), the signature feature
 
@@ -135,20 +142,19 @@ Friends swipe the same deck of movies, each on their own device. The first movie
 - **Test database:** tests run on in-memory SQLite (`phpunit.xml`) and never touch the dev database.
 
 ### Growth features
-- **Room creation:** `App\Services\MovieNightRooms` is the one place rooms are created and decks are dealt. The create form, "Decide for me", themes, Watchlist Showdown and "Us" rooms all go through it.
+- **Room creation:** `App\Services\MovieNightRooms` is the one place rooms are created and decks are dealt. The create form, "Decide for me", themes and Watchlist Showdown all go through it.
 - **"Decide for me":** `POST /movie-night/quick` with an optional `theme`. It makes a solo room that is already voting, and the first like is "Tonight's pick".
+  - Solo rooms are throwaway. Starting a new one closes the same user's older rooms that still have only them in them.
+  - The Tonight home's "Your rooms" never lists solo rooms. It lists only rooms with 2 or more people, plus your fresh lobbies (under 12h old).
 - **Themes:** `App\Support\MovieNightThemes` holds whitelisted TMDB discover presets. Only these keys are accepted.
-- **Watchlist Showdown:** `source=watchlist`. When the host starts, the deck is rebuilt from the watchlists of every signed-in participant, with titles saved by more people first.
-- **"Us" rooms:** `is_persistent`, no expiry, a maximum of 2 people, and an account is required to join.
-  - A match always needs 2 likes.
-  - Matches collect in `match_results` and appear in the "Our matches" tab.
-  - The deck refills automatically.
-  - Logged-in users are recognised by account across devices (`MatchRoom::participantFor`). A leftover session token is never honoured for a different account.
+- **Watchlist Showdown:** `source=watchlist`. When the host starts, the deck is rebuilt from the watchlists of every signed-in participant (movies only), with titles saved by more people first.
+- **Identity:** logged-in users are recognised by account across devices (`MatchRoom::participantFor`). A leftover session token is never honoured for a different account.
+- **Removed:** the couples-only "Us" rooms (permanent two-person rooms) were removed in Nov 2026 at the owner's request. The `is_persistent` column was dropped. Don't bring them back.
 - **Sharing images:** `App\Services\MovieNightCards` draws them with GD and the bundled Figtree TTF in `resources/fonts`. The font is a Latin subset, so the images contain no ★ or emoji. Images are cached in `storage/app/private/movie-night-cards`.
   - `/{code}/preview.png`: 1200×630 Open Graph invite or match image. `show.blade.php` pushes the `og:` meta tags.
   - `/{code}/card.png`: 1080×1350 story card.
   - Do not call `imageantialias()`: GD then ignores alpha and gradients turn into solid bands.
-- **QR code:** `bacon/bacon-qr-code` renders an inline SVG in the lobby, and in "Us" rooms while waiting for the partner.
+- **QR code:** `bacon/bacon-qr-code` renders an inline SVG in the Movie Night and Watch Along lobbies.
 - **Stats:** `movie_night_events` stores anonymous events with no names, emails, IPs or user ids. `/movie-night/stats` is gated by `view-movie-night-stats`, meaning emails listed in the `ADMIN_EMAILS` env var (`config/envydeo.php`).
 
 ## Watch Along (`/watch/{code}`): watching together, apart
@@ -183,7 +189,11 @@ Friends each open the same title on **their own** streaming service. Envydeo run
   - A block hides both people from each other and deletes follows in both directions.
   - In tests, call `$this->app->forgetScopedInstances()` after changing follows or blocks directly in the DB.
 - **Username:** required for social pages through the `username` middleware (`EnsureUsername` → `/welcome`). Profiles live at `/@{username}`. `User::USERNAME_RULES` and `RESERVED_USERNAMES` hold the rules.
-- **Tonight (our take on Locket):** `CheckIn` holds a title, an optional photo and a caption, and expires after 24h.
+- **Tonight (our take on Locket):** `CheckIn` holds a title, an optional photo and a caption. It appears in friends' stories for 24h (`expires_at`).
+  - `keep` is chosen in the composer.
+    - **"Just tonight"** (`false`, the default): the check-in vanishes when its 24h are up. `CheckIn::visible()`, `isGone()`, the photo route and the feed partial all hide it immediately. `model:prune` (hourly) then deletes the row, photo, comments and feed post.
+    - **"Keep it"** (`true`): it stays on the profile's "Tonights" grid and in the feed.
+    - The owner can switch it while it's live, from the card's ⋯ menu (`toggleKeep`).
   - Check-ins are **friends-only**. Photos are re-encoded by `App\Services\CheckInPhotos` with GD, which strips EXIF/GPS and caps them at 1440px.
   - Photos are stored on the private `local` disk and served only through `/check-ins/{id}/photo` to friends or moderators.
   - Reactions come from `CheckInReaction::REACTIONS`. "I'm in" (🙋) also adds the movie to the reactor's watchlist.
@@ -203,8 +213,13 @@ Friends each open the same title on **their own** streaming service. Envydeo run
 - **Notifications:** Laravel database notifications plus web push (`laravel-notification-channels/webpush`). All of them extend `App\Notifications\SocialNotification`.
   - VAPID keys are in `.env`, generated with `php artisan webpush:vapid`. On Windows, first set `OPENSSL_CONF=C:\php83\extras\ssl\openssl.cnf`.
   - Push needs HTTPS in production. On iPhone it only works from the installed PWA.
+- **Comments:** `Comment` (morph `commentable`: CheckIn or DiaryEntry, max 280 characters), rendered by the Livewire `social.comments` under check-in cards and take cards.
+  - Read and write access follows the post: check-ins are friends-only (and not gone); takes follow profile privacy. Posting needs a username.
+  - Blocked pairs can't see each other's posts or comments.
+  - The author can delete their own comment, and the post owner can delete any comment on their post.
+  - Comments are rate-limited (20 per 10 min), notify the post owner (`CommentReceived`), can be reported (`comment` type) and removed by moderators, and are deleted with their post.
 - **Safety:** block, report (`Report`, rate-limited) and `/admin/reports` behind the `moderate` gate, which uses the same `ADMIN_EMAILS` as stats.
-- Tests are in `tests/Feature/SocialTest.php`.
+- Tests are in `tests/Feature/SocialTest.php` and `CommentsAndKeepTest.php`.
 
 ## UI system (Tailwind 4 + DaisyUI 5)
 
@@ -218,6 +233,19 @@ Friends each open the same title on **their own** streaming service. Envydeo run
   - `<x-pagination>`, `<x-video-modal>` (teleported iframe modal), `<x-empty-state>`.
 - **Layouts:** `layouts/main` (`@extends`) and `layouts/app` / `layouts/guest` (Breeze components) share `layouts/partials/head`. The nav is `layouts/nav.blade.php`: fixed and transparent, turning solid on scroll, with a drawer below `lg`.
 - **Responsive targets:** verified at 360, 390, 768, 1024 and 1440px with no horizontal overflow.
+
+## Browsing: genre filters & Reviews
+
+- **Genre filters:** `/movies?genre={id}` and `/shows?genre={id}` switch from now playing / trending to TMDB `/discover/{movie|tv}` for that genre (popularity order, minimum vote count).
+  - Unknown ids are ignored. Pagination keeps the genre.
+  - The chips come from `<x-genre-filter>`.
+- **Reviews (`/reviews`, `ReviewsController`):** has two tabs.
+  - **Latest:** recent TMDB reviews for this week's trending movies and TV, newest first.
+  - **What you watched:** titles from your diary, with your verdict and their reviews. Signed-in only.
+  - It costs one TMDB call per title (`append_to_response=reviews,external_ids`), sent through `many()`.
+  - **IMDb and Rotten Tomatoes don't license their reviews, and scraping them is against their terms.** Show only their *scores*, via OMDb `ExternalScores::forImdbIds()` (pooled and cached a day), and *link out* to IMDb, RT and Letterboxd review pages.
+- **Avatars:** they are re-encoded to a 512px square JPEG with no EXIF/GPS (`App\Support\ImageTools`, shared with check-in photos). The upload limit is 12 MB.
+  - The public disk URL is relative (`/storage`), so media links work from any host.
 
 ## "Where to watch" country & watchlist
 

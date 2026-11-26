@@ -33,7 +33,7 @@ class UserProfileController extends Controller
                 ->filter()->values();
         }
         if ($isFriend) {
-            $checkIns = CheckIn::where('user_id', $owner->id)->latest()->limit(18)->get();
+            $checkIns = CheckIn::visible()->where('user_id', $owner->id)->latest()->limit(18)->get();
         }
 
         return view('social.profile', [

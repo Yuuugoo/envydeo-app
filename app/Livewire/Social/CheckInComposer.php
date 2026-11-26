@@ -32,13 +32,16 @@ class CheckInComposer extends Component
 
     public string $caption = '';
 
+    /** false = "Just tonight" (deleted after 24h), true = "Keep it" on my profile. */
+    public bool $keep = false;
+
     /** @var \Livewire\Features\SupportFileUploads\TemporaryUploadedFile|null */
     public $photo = null;
 
     #[On('open-check-in')]
     public function openSheet(?int $tmdbId = null, ?string $type = null): void
     {
-        $this->reset(['query', 'selected', 'caption', 'photo']);
+        $this->reset(['query', 'selected', 'caption', 'photo', 'keep']);
         $this->resetErrorBag();
         if ($tmdbId) {
             $this->selected = TitleSnapshot::fetch($tmdbId, $type ?? 'movie');
@@ -70,6 +73,7 @@ class CheckInComposer extends Component
         $this->validate([
             'selected' => ['required', 'array'],
             'caption' => ['nullable', 'string', 'max:140'],
+            'keep' => ['boolean'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:12288'],
         ], ['selected.required' => 'Pick what you’re watching.']);
 
@@ -96,6 +100,7 @@ class CheckInComposer extends Component
             'movie' => $this->selected,
             'caption' => trim($this->caption) ?: null,
             'photo_path' => $path,
+            'keep' => $this->keep,
             'expires_at' => now()->addDay(),
         ]);
 
@@ -107,9 +112,9 @@ class CheckInComposer extends Component
         Notification::send($friends, new FriendCheckedIn($user, $checkIn));
 
         $this->open = false;
-        $this->reset(['query', 'selected', 'caption', 'photo']);
+        $this->reset(['query', 'selected', 'caption', 'photo', 'keep']);
 
-        return $this->redirectRoute('feed', ['tonight' => $checkIn->id]);
+        return $this->redirectRoute('movie.index', ['tonight' => $checkIn->id]);
     }
 
     public function render(SocialGraph $graph)

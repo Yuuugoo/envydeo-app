@@ -41,7 +41,8 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => env('APP_URL').'/storage',
+            // Relative, so avatar links work from any address (phone tunnel, custom domain, IP).
+            'url' => '/storage',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,
