@@ -42,7 +42,7 @@ class MovieNightStatsController extends Controller
                 ['label' => 'Avg. people per group', 'value' => $groupStarts->isEmpty() ? '—' : number_format($groupStarts->avg(fn ($e) => $e->meta['participants']), 1), 'hint' => 'Rooms started with 2+ people'],
                 ['label' => 'Median time to match', 'value' => $this->duration($this->median($seconds)), 'hint' => 'From start to the match'],
             ],
-            'kinds' => $this->countBy($created, 'kind', ['group' => 'Group rooms', 'solo' => 'Decide for me', 'us' => '“Us” rooms']),
+            'kinds' => $this->countBy($created, 'kind', ['group' => 'Group rooms', 'solo' => 'Decide for me']),
             'themes' => $this->countBy($created->filter(fn ($e) => !empty($e->meta['theme'])), 'theme',
                 collect(MovieNightThemes::THEMES)->map(fn ($t) => $t['name'])->all()),
             'sources' => $this->countBy($created, 'source', ['discover' => 'Discover', 'watchlist' => 'Watchlist Showdown']),

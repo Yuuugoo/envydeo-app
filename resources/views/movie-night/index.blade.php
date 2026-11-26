@@ -116,23 +116,17 @@
             </div>
         </section>
 
-        {{-- Us + Watchlist showdown --}}
+        {{-- Watch Along + Watchlist showdown --}}
         <section class="mt-16 grid gap-4 md:grid-cols-2">
             <article class="relative isolate overflow-hidden rounded-3xl bg-ink-900/70 p-6 ring-1 ring-white/5 sm:p-8">
-                <div aria-hidden="true" class="absolute -right-10 -top-10 -z-10 size-56 rounded-full bg-rose-500/15 blur-3xl"></div>
-                <p class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.18em] text-rose-300"><x-icon name="heart-solid" class="size-4" /> For couples</p>
-                <h2 class="mt-3 text-2xl font-extrabold tracking-tight text-white">“Us” rooms</h2>
+                <div aria-hidden="true" class="absolute -right-10 -top-10 -z-10 size-56 rounded-full bg-sky-500/15 blur-3xl"></div>
+                <p class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.18em] text-sky-300">🎬 Not on the same couch?</p>
+                <h2 class="mt-3 text-2xl font-extrabold tracking-tight text-white">Watch Along</h2>
                 <p class="mt-2 text-sm leading-relaxed text-gray-300">
-                    A permanent room for two. Swipe whenever you like, on any device. Every movie you both love lands in
-                    <strong class="text-white">“Our matches”</strong>, so tonight you just pick from the list.
+                    Matched on a movie but you’re in different places? Everyone presses play at the same moment on their own app,
+                    and Envydeo keeps you in sync with live reactions.
                 </p>
-                <div class="mt-6">
-                    @auth
-                        <a href="{{ route('movie-night.us') }}" class="btn-brand">Open my “Us” rooms</a>
-                    @else
-                        <a href="{{ route('login') }}" class="btn-brand">Sign in to start</a>
-                    @endauth
-                </div>
+                <p class="mt-6 text-sm text-gray-400">Find it on any movie page, or on your match screen: <strong class="text-white">🎬 Watch along</strong>.</p>
             </article>
 
             <article class="relative isolate overflow-hidden rounded-3xl bg-ink-900/70 p-6 ring-1 ring-white/5 sm:p-8">

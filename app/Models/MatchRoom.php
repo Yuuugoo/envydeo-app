@@ -15,12 +15,10 @@ class MatchRoom extends Model
 
     public const MAX_PARTICIPANTS = 12;
 
-    public const MAX_US_PARTICIPANTS = 2;
-
     public const LIFETIME_HOURS = 24;
 
     protected $fillable = [
-        'code', 'status', 'source', 'theme', 'is_persistent', 'filters', 'candidates',
+        'code', 'status', 'source', 'theme', 'filters', 'candidates',
         'next_page', 'matched_tmdb_id', 'started_at', 'expires_at',
     ];
 
@@ -29,7 +27,6 @@ class MatchRoom extends Model
         return [
             'filters' => 'array',
             'candidates' => 'array',
-            'is_persistent' => 'boolean',
             'started_at' => 'datetime',
             'expires_at' => 'datetime',
         ];
@@ -50,7 +47,7 @@ class MatchRoom extends Model
         return $this->hasMany(MatchResult::class);
     }
 
-    /** Expired regular rooms are deleted by `php artisan model:prune` (scheduled daily). "Us" rooms never expire. */
+    /** Expired regular rooms are deleted by `php artisan model:prune` (scheduled daily). */
     public function prunable(): Builder
     {
         return static::whereNotNull('expires_at')->where('expires_at', '<', now());
@@ -75,7 +72,7 @@ class MatchRoom extends Model
 
     public function maxParticipants(): int
     {
-        return $this->is_persistent ? self::MAX_US_PARTICIPANTS : self::MAX_PARTICIPANTS;
+        return self::MAX_PARTICIPANTS;
     }
 
     public function theme(): ?array

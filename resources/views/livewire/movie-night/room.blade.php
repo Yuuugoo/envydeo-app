@@ -2,10 +2,9 @@
     $host = $participants->firstWhere('is_host', true);
     $isHost = (bool) $me?->is_host;
     // Solo = swiping alone (Decide for me, or a host who started without friends) — not a lobby waiting for people.
-    $isSolo = $participants->count() === 1 && !$room->is_persistent && $status !== 'lobby';
+    $isSolo = $participants->count() === 1 && $status !== 'lobby';
     $filters = $room->filters;
     $filterChips = array_values(array_filter([
-        $room->is_persistent ? '“Us” room' : null,
         $room->source === 'watchlist' ? 'Watchlist Showdown' : null,
         $theme['name'] ?? null,
         ...collect($filters['genres'] ?? [])->map(fn ($id) => $genres[$id] ?? null)->all(),
@@ -13,24 +12,20 @@
         !empty($filters['min_rating']) ? '★ ' . (int) $filters['min_rating'] . '+' : null,
         !empty($filters['providers']) ? count($filters['providers']) . ' ' . \Illuminate\Support\Str::plural('service', count($filters['providers'])) . ' · ' . ($filters['region'] ?? '') : null,
     ]));
-    $poll = $me && ($room->is_persistent || in_array($status, ['lobby', 'voting', 'exhausted']));
+    $poll = $me && in_array($status, ['lobby', 'voting', 'exhausted']);
 @endphp
 
-<div class="mx-auto max-w-6xl" @if ($poll) wire:poll.{{ $room->is_persistent ? '4s' : '2s' }}.visible @endif>
+<div class="mx-auto max-w-6xl" @if ($poll) wire:poll.2s.visible @endif>
 
     {{-- ================================================================ HEADER --}}
     <header class="flex items-start justify-between gap-3 sm:items-end">
         <div class="min-w-0">
             <p class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.18em] text-brand-400">
-                <x-icon :name="$room->is_persistent ? 'heart-solid' : 'sparkles'" class="size-4" />
-                {{ $room->is_persistent ? 'Us' : ($isSolo ? 'Decide for me' : 'Movie night') }}
+                <x-icon name="sparkles" class="size-4" />
+                {{ $isSolo ? 'Decide for me' : 'Movie night' }}
             </p>
             <h1 class="mt-1.5 text-2xl font-extrabold tracking-tight text-white sm:mt-2 sm:text-3xl md:text-4xl">
-                @if ($room->is_persistent)
-                    {{ $participants->pluck('name')->implode(' & ') }}
-                @else
-                    Room <span class="font-mono tracking-[0.15em] text-brand-300">{{ $room->code }}</span>
-                @endif
+                Room <span class="font-mono tracking-[0.15em] text-brand-300">{{ $room->code }}</span>
             </h1>
             @if ($filterChips)
                 <div class="mt-3 flex-wrap gap-1.5 {{ $status === 'voting' ? 'hidden sm:flex' : 'flex' }}">
@@ -41,7 +36,7 @@
             @endif
         </div>
 
-        @if ($me && (!$room->is_persistent || $participants->count() < \App\Models\MatchRoom::MAX_US_PARTICIPANTS))
+        @if ($me)
             <div x-data="{
                     copied: false,
                     url: @js($shareUrl),
@@ -53,7 +48,7 @@
                     async share() {
                         if (!navigator.share) return this.copy();
                         try {
-                            await navigator.share({ title: 'Movie night on Envydeo', text: @js($room->is_persistent ? 'Find movies we both love 💚' : 'Join my movie night! 🍿 Room ' . $room->code), url: this.url });
+                            await navigator.share({ title: 'Movie night on Envydeo', text: @js('Join my movie night! 🍿 Room ' . $room->code), url: this.url });
                             $wire.trackShare('invite', 'native');
                         } catch (e) {}
                     }
@@ -63,13 +58,13 @@
                     <span x-show="copied" x-cloak class="flex items-center gap-2 text-brand-300"><x-icon name="check" class="size-4" /><span class="hidden sm:inline">Copied!</span></span>
                 </button>
                 <button type="button" @click="share()" class="btn-brand !px-3 !py-2 text-sm sm:!px-4" aria-label="Invite">
-                    <x-icon name="share" class="size-4" /><span class="hidden sm:inline">{{ $room->is_persistent ? 'Invite partner' : 'Invite' }}</span>
+                    <x-icon name="share" class="size-4" /><span class="hidden sm:inline">Invite</span>
                 </button>
             </div>
         @endif
     </header>
 
-    {{-- ================================================================ MATCH (regular rooms) --}}
+    {{-- ================================================================ MATCH --}}
     @if ($status === 'matched' && $match)
         <section wire:key="state-matched" class="mt-8"
                  x-data x-init="$el.animate([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 450, easing: 'cubic-bezier(.22,1,.36,1)' })">
@@ -132,35 +127,25 @@
     @elseif (!$me)
         <section wire:key="state-join" class="mx-auto mt-10 max-w-md rounded-3xl bg-ink-900/80 p-6 text-center ring-1 ring-white/10 sm:p-8">
             <span class="mx-auto grid size-14 place-items-center rounded-2xl bg-brand-600/15 text-brand-300 ring-1 ring-brand-400/20">
-                <x-icon :name="$room->is_persistent ? 'heart-solid' : 'users'" class="size-7" />
+                <x-icon name="users" class="size-7" />
             </span>
             <h2 class="mt-5 text-2xl font-extrabold tracking-tight text-white">
                 {{ $host ? $host->name . ' invited you' : 'You’re invited' }}
             </h2>
             <p class="mt-2 text-sm text-gray-400">
-                @if ($room->is_persistent)
-                    Swipe whenever you like. Every movie you both love lands in your shared “Our matches” list.
-                @else
-                    {{ $participants->count() }} {{ \Illuminate\Support\Str::plural('person', $participants->count()) }} in this room.
-                    Swipe on movies together. The first one everybody likes wins.
-                @endif
+                {{ $participants->count() }} {{ \Illuminate\Support\Str::plural('person', $participants->count()) }} in this room.
+                Swipe on movies together. The first one everybody likes wins.
             </p>
 
             @if ($participants->count() >= $room->maxParticipants())
                 <p class="mt-6 rounded-xl bg-white/5 px-4 py-3 text-sm text-gray-300">This room is full.</p>
-            @elseif ($room->is_persistent && !auth()->check())
-                <div class="mt-6 grid gap-2">
-                    <a href="{{ route('login') }}" class="btn-brand w-full !py-3">Sign in to join</a>
-                    <a href="{{ route('register') }}" class="btn-glass w-full">Create a free account</a>
-                    <p class="mt-1 text-xs text-gray-500">“Us” rooms need an account so they remember you on every device.</p>
-                </div>
             @else
                 <form wire:submit="join" class="mt-6 space-y-3 text-left">
                     <x-input-label for="join-name" value="Your name" />
                     <x-text-input id="join-name" wire:model="joinName" maxlength="30" placeholder="So friends know who’s who" autofocus />
                     <x-input-error :messages="$errors->get('joinName')" />
                     <button type="submit" class="btn-brand w-full !py-3" wire:loading.attr="disabled">
-                        {{ $room->is_persistent ? 'Join' : 'Join movie night' }}
+                        Join movie night
                     </button>
                 </form>
             @endif
@@ -211,7 +196,7 @@
         </section>
 
     {{-- ================================================================ NO MATCH --}}
-    @elseif ($status === 'exhausted' && !$room->is_persistent)
+    @elseif ($status === 'exhausted')
         <section wire:key="state-exhausted" class="mt-8 grid gap-6 lg:grid-cols-[1fr_20rem]">
             <div class="rounded-3xl bg-ink-900/70 p-6 ring-1 ring-white/5 sm:p-8">
                 <h2 class="text-2xl font-extrabold tracking-tight text-white">{{ $isSolo ? 'Nothing caught your eye?' : 'No unanimous match… yet' }}</h2>
@@ -252,38 +237,15 @@
             @include('livewire.movie-night.partials.participants')
         </section>
 
-    {{-- ================================================================ VOTING (and "Us" rooms) --}}
+    {{-- ================================================================ VOTING --}}
     @else
-        @if ($room->is_persistent)
-            <nav class="mt-6 flex gap-1 border-b border-white/10" role="tablist">
-                <button type="button" role="tab" wire:click="$set('tab', 'swipe')" :aria-selected="@js($tab === 'swipe')"
-                        class="-mb-px border-b-2 px-4 py-3 text-sm font-semibold transition {{ $tab === 'swipe' ? 'border-brand-400 text-white' : 'border-transparent text-gray-400 hover:text-white' }}">
-                    Swipe
-                </button>
-                <button type="button" role="tab" wire:click="$set('tab', 'matches')" :aria-selected="@js($tab === 'matches')"
-                        class="-mb-px flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition {{ $tab === 'matches' ? 'border-brand-400 text-white' : 'border-transparent text-gray-400 hover:text-white' }}">
-                    Our matches
-                    <span class="rounded-full bg-brand-600/25 px-2 py-0.5 text-xs text-brand-200">{{ $results->count() }}</span>
-                </button>
-            </nav>
-        @endif
-
-        @if ($room->is_persistent && $tab === 'matches')
-            @include('livewire.movie-night.partials.our-matches')
-        @else
             <section wire:key="state-voting" class="mt-5 grid items-start gap-8 sm:mt-8 lg:grid-cols-[1fr_20rem]">
                 {{-- Card size follows the screen height so the card + buttons always fit without scrolling --}}
                 <div wire:ignore wire:key="deck-{{ $room->updated_at?->timestamp }}-{{ $deckSize }}"
-                     x-data="swipeDeck({ cards: @js($myDeck), genres: @js($genres), persistent: @js($room->is_persistent) })"
+                     x-data="swipeDeck({ cards: @js($myDeck), genres: @js($genres) })"
                      @keydown.arrow-left.window="decide(false)"
                      @keydown.arrow-right.window="decide(true)"
                      class="relative mx-auto w-full min-w-[14rem] max-w-[min(22rem,calc((100svh-19rem)*0.6667))]">
-
-                    {{-- "Us" rooms: new match toast --}}
-                    <div x-show="toast" x-cloak x-transition.opacity.duration.200ms
-                         class="absolute inset-x-0 -top-3 z-30 mx-auto w-max max-w-full rounded-full bg-brand-600 px-4 py-2 text-sm font-bold text-white shadow-xl shadow-brand-900/50">
-                        <span class="flex items-center gap-2"><x-icon name="heart-solid" class="size-4" /> It’s a match: <span x-text="toast"></span></span>
-                    </div>
 
                     <div class="relative aspect-[2/3] w-full">
                         {{-- Next card peeking underneath --}}
@@ -326,13 +288,8 @@
                         <template x-if="done">
                             <div class="absolute inset-0 flex flex-col items-center justify-center rounded-3xl border border-dashed border-white/15 bg-ink-900/60 p-8 text-center">
                                 <span class="grid size-14 place-items-center rounded-2xl bg-brand-600/15 text-brand-300 ring-1 ring-brand-400/20"><x-icon name="check" class="size-7" /></span>
-                                @if ($room->is_persistent)
-                                    <p class="mt-4 text-lg font-bold text-white">All caught up</p>
-                                    <p class="mt-1 text-sm text-gray-400">We’ll deal fresh movies as soon as there are more.</p>
-                                @else
-                                    <p class="mt-4 text-lg font-bold text-white">You’ve swiped them all</p>
-                                    <p class="mt-1 text-sm text-gray-400">{{ $isSolo ? 'Deal more to keep going.' : 'Waiting for the others to finish…' }}</p>
-                                @endif
+                                <p class="mt-4 text-lg font-bold text-white">You’ve swiped them all</p>
+                                <p class="mt-1 text-sm text-gray-400">{{ $isSolo ? 'Deal more to keep going.' : 'Waiting for the others to finish…' }}</p>
                             </div>
                         </template>
                     </div>
@@ -354,17 +311,7 @@
 
                 <div class="space-y-6">
                     @include('livewire.movie-night.partials.participants')
-
-                    @if ($room->is_persistent && $participants->count() < \App\Models\MatchRoom::MAX_US_PARTICIPANTS && $qrSvg)
-                        <aside class="rounded-3xl bg-ink-900/70 p-5 text-center ring-1 ring-white/5">
-                            <p class="text-sm font-bold text-white">Waiting for your partner</p>
-                            <p class="mt-1 text-xs text-gray-400">Keep swiping: matches appear as soon as they like the same movies.</p>
-                            <div class="mx-auto mt-4 w-fit rounded-2xl bg-white p-3 [&_svg]:size-32" aria-hidden="true">{!! $qrSvg !!}</div>
-                            <p class="mt-2 text-xs text-gray-500">Scan to join · they’ll need an account</p>
-                        </aside>
-                    @endif
                 </div>
             </section>
-        @endif
     @endif
 </div>

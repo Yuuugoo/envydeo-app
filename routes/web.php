@@ -82,8 +82,6 @@ Route::prefix('movie-night')->name('movie-night.')->group(function () {
 
     Route::middleware('auth')->group(function () {
         Route::post('/watchlist', [MovieNightController::class, 'watchlist'])->middleware('throttle:20,1')->name('watchlist');
-        Route::get('/us', [MovieNightController::class, 'us'])->name('us');
-        Route::post('/us', [MovieNightController::class, 'createUs'])->middleware('throttle:10,1')->name('us.create');
         Route::get('/stats', MovieNightStatsController::class)->middleware('can:view-movie-night-stats')->name('stats');
     });
 

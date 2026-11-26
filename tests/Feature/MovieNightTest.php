@@ -56,20 +56,19 @@ class MovieNightTest extends TestCase
         ]);
     }
 
-    private function makeRoom(string $status = 'lobby', bool $persistent = false): array
+    private function makeRoom(string $status = 'lobby'): array
     {
         $room = MatchRoom::create([
             'code' => MatchRoom::newCode(),
             'status' => $status,
             'source' => 'discover',
-            'is_persistent' => $persistent,
             'filters' => ['genres' => [], 'region' => 'US', 'providers' => []],
             'candidates' => [
                 ['id' => 101, 'title' => 'Alpha', 'poster_path' => '/p.jpg', 'backdrop_path' => '/b.jpg', 'year' => '2020', 'rating' => 7.5, 'overview' => '', 'genre_ids' => []],
                 ['id' => 102, 'title' => 'Bravo', 'poster_path' => '/p.jpg', 'backdrop_path' => null, 'year' => '2020', 'rating' => 7.5, 'overview' => '', 'genre_ids' => []],
             ],
             'started_at' => $status === 'voting' ? now() : null,
-            'expires_at' => $persistent ? null : now()->addDay(),
+            'expires_at' => now()->addDay(),
         ]);
         [, $hostToken] = $room->addParticipant('Host', isHost: true);
         [, $guestToken] = $room->addParticipant('Guest');
@@ -311,66 +310,29 @@ class MovieNightTest extends TestCase
         $this->assertSame(202, $ids[0], 'Saved by both, so it comes first');
     }
 
-    // ------------------------------------------------------------------ "Us" rooms
+    // ------------------------------------------------------------------ room clutter
 
-    public function test_us_rooms_collect_matches_and_keep_going(): void
+    public function test_couples_rooms_are_gone(): void
     {
-        $ana = User::factory()->create(['name' => 'Ana']);
-        $ben = User::factory()->create(['name' => 'Ben']);
-
-        $this->actingAs($ana)->post('/movie-night/us')->assertRedirect();
-        $room = MatchRoom::firstOrFail();
-        $this->assertTrue($room->is_persistent);
-        $this->assertNull($room->expires_at);
-        $this->assertSame('voting', $room->status);
-
-        // Ana swipes ahead alone: no match until her partner agrees.
-        $component = Livewire::actingAs($ana)->test(Room::class, ['room' => $room]);
-        $this->assertFalse($component->call('vote', 101, true)->effects['returns'][0]['matched']);
-
-        // Ben joins (on another device — recognised by account) and likes the same movie.
-        $joined = Livewire::actingAs($ben)->test(Room::class, ['room' => $room])->set('joinName', 'Ben')->call('join');
-        $result = $joined->call('vote', 101, true)->effects['returns'][0];
-
-        $this->assertTrue($result['matched']);
-        $this->assertSame('Alpha', $result['title']);
-        $this->assertSame('voting', $room->fresh()->status, '"Us" rooms keep going after a match');
-        $this->assertSame(1, $room->results()->count());
-
-        $joined->set('tab', 'matches')->assertSee('Our matches')->assertSee('Alpha');
-
-        $resultId = $room->results()->first()->id;
-        $joined->call('toggleWatched', $resultId);
-        $this->assertNotNull($room->results()->first()->watched_at);
-
-        $this->actingAs($ana)->get('/movie-night/us')->assertOk()->assertSee('Ana &amp; Ben', false)->assertSee('1 match');
+        $this->actingAs(User::factory()->create())->get('/movie-night/us')->assertNotFound();
     }
 
-    public function test_guests_cannot_join_us_rooms_and_they_hold_two_people(): void
+    public function test_a_new_decide_for_me_room_closes_your_old_solo_rooms(): void
     {
-        [$room] = $this->makeRoom('voting', persistent: true);
-        $room->participants()->where('is_host', false)->delete(); // just the creator so far
-        session()->forget(MatchRoom::sessionKey($room->id));
+        $ana = User::factory()->create(['name' => 'Ana']);
 
-        Livewire::test(Room::class, ['room' => $room])
-            ->assertSee('Sign in to join')
-            ->set('joinName', 'Sneaky')
-            ->call('join')
-            ->assertHasErrors('joinName');
+        $this->actingAs($ana)->post('/movie-night/quick')->assertRedirect();
+        $first = MatchRoom::latest('id')->firstOrFail();
+        $this->actingAs($ana)->post('/movie-night/quick', ['theme' => 'spooky'])->assertRedirect();
+        $second = MatchRoom::latest('id')->firstOrFail();
 
-        $partner = User::factory()->create();
-        Livewire::actingAs($partner)->test(Room::class, ['room' => $room])
-            ->set('joinName', 'Partner')->call('join')->assertHasNoErrors();
-        session()->forget(MatchRoom::sessionKey($room->id));
+        $this->assertTrue($first->fresh()->expires_at->lte(now()), 'the older solo room is closed');
+        $this->assertTrue($second->fresh()->expires_at->isFuture());
 
-        $third = User::factory()->create();
-        Livewire::actingAs($third)->test(Room::class, ['room' => $room])
-            ->assertSee('This room is full')
-            ->set('joinName', 'Third')
-            ->call('join')
-            ->assertHasErrors('joinName');
-
-        $this->assertSame(2, $room->participants()->count());
+        // A room a friend joined is not solo, so it stays open.
+        $second->addParticipant('Ben');
+        $this->actingAs($ana)->post('/movie-night/quick')->assertRedirect();
+        $this->assertTrue($second->fresh()->expires_at->isFuture());
     }
 
     public function test_a_signed_in_user_never_inherits_someone_elses_session_token(): void
@@ -378,19 +340,13 @@ class MovieNightTest extends TestCase
         $ana = User::factory()->create();
         $ben = User::factory()->create();
 
-        $this->actingAs($ana)->post('/movie-night/us'); // Ana's token is now in this browser session
+        $this->actingAs($ana)->post('/movie-night/quick'); // Ana's token is now in this browser session
         $room = MatchRoom::firstOrFail();
 
         // Ben signs in on the same browser: he must be asked to join, not treated as Ana.
         Livewire::actingAs($ben)->test(Room::class, ['room' => $room])->assertSee('invited you');
         $this->assertSame($ana->id, $room->participantFor(session(MatchRoom::sessionKey($room->id)), $ana)?->user_id);
         $this->assertNull($room->participantFor(session(MatchRoom::sessionKey($room->id)), $ben));
-    }
-
-    public function test_us_rooms_require_login(): void
-    {
-        $this->get('/movie-night/us')->assertRedirect('/login');
-        $this->post('/movie-night/us')->assertRedirect('/login');
     }
 
     // ------------------------------------------------------------------ stats

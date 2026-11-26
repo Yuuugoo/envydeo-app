@@ -45,7 +45,7 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        // Back to where they came from (e.g. an "Us" room invite), else home.
+        // Back to where they came from (e.g. a Movie Night or Watch Along invite), else home.
         return redirect()->intended(route('movie.index', absolute: false));
     }
 }

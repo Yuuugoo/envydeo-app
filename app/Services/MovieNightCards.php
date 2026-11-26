@@ -28,7 +28,7 @@ class MovieNightCards
         $host = $room->participants()->where('is_host', true)->value('name') ?? 'A friend';
         $posters = array_slice(array_column($room->candidates ?? [], 'poster_path'), 0, 3);
 
-        return $this->cached($room, 'invite', [$host, $posters, $room->is_persistent, $room->theme], function () use ($room, $host, $posters) {
+        return $this->cached($room, 'invite', [$host, $posters, $room->theme], function () use ($room, $host, $posters) {
             $img = $this->canvas(1200, 630);
             $this->glow($img, 980, 120, 520, [98, 195, 116], 38);
 
@@ -45,9 +45,9 @@ class MovieNightCards
 
             $this->brand($img, 64, 64);
             $theme = \App\Support\MovieNightThemes::get($room->theme);
-            $kicker = $room->is_persistent ? 'US · SHARED WATCHLIST' : ($theme ? strtoupper($theme['name']) . ' · MOVIE NIGHT' : 'MOVIE NIGHT');
+            $kicker = $theme ? strtoupper($theme['name']) . ' · MOVIE NIGHT' : 'MOVIE NIGHT';
             $this->text($img, $kicker, 64, 205, 20, [138, 217, 154], true, 4);
-            $headline = $room->is_persistent ? "{$host} wants to find movies you both love" : "{$host} invited you to movie night";
+            $headline = "{$host} invited you to movie night";
             $y = $this->paragraph($img, $headline, 64, 270, 54, 640, [255, 255, 255], true, 64);
             $this->paragraph($img, 'Swipe together. The first movie you all like wins.', 64, $y + 58, 24, 600, [190, 198, 210], false, 34);
             $this->pill($img, 'Room ' . $room->code, 64, 520, 26);

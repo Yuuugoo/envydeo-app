@@ -44,11 +44,6 @@ class MovieNightController extends Controller
             MovieNightEvent::record('invite_opened', $room);
         }
 
-        // "Us" rooms need an account: send guests back here after they sign in.
-        if ($room->is_persistent && !$request->user()) {
-            session()->put('url.intended', $request->fullUrl());
-        }
-
         return view('movie-night.show', ['room' => $room, 'meta' => $this->previewMeta($room)]);
     }
 
@@ -69,32 +64,6 @@ class MovieNightController extends Controller
         return $this->createAndRedirect($rooms, ['source' => 'watchlist'], $request->user()->name, back: route('watchlist.index'));
     }
 
-    /** "Us": the signed-in user's permanent two-person rooms. */
-    public function us(Request $request)
-    {
-        $rooms = MatchRoom::where('is_persistent', true)
-            ->whereHas('participants', fn ($q) => $q->where('user_id', $request->user()->getKey()))
-            ->with('participants')
-            ->withCount('results')
-            ->latest()
-            ->get();
-
-        return view('movie-night.us', ['rooms' => $rooms]);
-    }
-
-    public function createUs(Request $request, MovieNightRooms $rooms)
-    {
-        $existing = MatchRoom::where('is_persistent', true)
-            ->whereHas('participants', fn ($q) => $q->where('user_id', $request->user()->getKey()))
-            ->count();
-
-        if ($existing >= 5) {
-            return redirect()->route('movie-night.us')->with('us_error', 'You can have up to 5 “Us” rooms.');
-        }
-
-        return $this->createAndRedirect($rooms, ['persistent' => true, 'start' => true], $request->user()->name, back: route('movie-night.us'));
-    }
-
     /** Link-preview image (Open Graph) for a room link. */
     public function preview(string $code, MovieNightCards $cards)
     {
@@ -112,9 +81,7 @@ class MovieNightController extends Controller
     {
         $room = MatchRoom::active()->where('code', strtoupper($code))->firstOrFail();
 
-        $movie = $room->is_persistent
-            ? $room->results()->where('tmdb_id', (int) $request->query('movie'))->first()?->movie
-            : ($room->status === 'matched' ? $room->candidate($room->matched_tmdb_id) : null);
+        $movie = $room->status === 'matched' ? $room->candidate($room->matched_tmdb_id) : null;
 
         abort_unless($movie, 404);
 
@@ -147,7 +114,6 @@ class MovieNightController extends Controller
         return [
             'title' => match (true) {
                 (bool) $movie => "It’s a match: {$movie['title']} 🍿",
-                $room->is_persistent => "{$host} wants to find movies you both love 💚",
                 default => "{$host} invited you to movie night 🍿",
             },
             'description' => $movie
