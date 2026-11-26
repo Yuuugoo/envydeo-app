@@ -3,11 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Support\ImageTools;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
+use RuntimeException;
 
 class ProfileController extends Controller
 {
@@ -37,8 +40,15 @@ class ProfileController extends Controller
         $request->user()->save();
 
         if ($request->hasFile('avatar')) {
+            // Re-encode as a 512px square JPEG: upright, small, and without EXIF/GPS data
+            // (avatars are public, so the original phone photo must never be stored as-is).
+            try {
+                $jpeg = ImageTools::jpeg(ImageTools::square(ImageTools::load($request->file('avatar')->getRealPath()), 512), 85);
+            } catch (RuntimeException $e) {
+                return Redirect::route('profile.edit')->withErrors(['avatar' => $e->getMessage()]);
+            }
             $user->clearMediaCollection('avatar');
-            $user->addMediaFromRequest('avatar')->toMediaCollection('avatar');
+            $user->addMediaFromString($jpeg)->usingFileName('avatar-' . Str::random(8) . '.jpg')->toMediaCollection('avatar');
         }
 
         return Redirect::route('profile.edit')->with('status', 'profile-updated');

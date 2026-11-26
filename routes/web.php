@@ -12,6 +12,7 @@ use App\Http\Controllers\SearchController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\WatchlistController;
 use App\Http\Controllers\WatchAlongController;
+use App\Http\Controllers\ReviewsController;
 use App\Http\Controllers\OAuthProviderController;
 
 Route::get('/', [MovieController::class, 'index'])->name('movie.index');
@@ -34,6 +35,7 @@ Route::get('/shows', [ShowsController::class, 'list'])->name('show.list');
 Route::get('/shows/{id}', [ShowsController::class, 'show'])->whereNumber('id')->name('show.show');
 
 Route::get('/search', [SearchController::class, 'results'])->name('search.results');
+Route::get('/reviews', [ReviewsController::class, 'index'])->name('reviews.index');
 
 // "Where to watch" country picker: remembered for a year; "auto" goes back to IP detection.
 Route::post('/region', function (\Illuminate\Http\Request $request, \App\Services\ViewerRegion $regions) {

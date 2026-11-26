@@ -81,12 +81,19 @@ class MovieController extends Controller
     public function list()
     {
         $page = max(1, min(500, (int) request()->get('page', 1)));
+        $genres = $this->tmdb->movieGenres();
+        $genre = (int) request()->get('genre');
+        $genre = $genres->has($genre) ? $genre : null;
 
-        $response = $this->tmdb->get('/movie/now_playing', ['page' => $page], Tmdb::HOUR);
+        // No genre: what's in theaters. With a genre: the most popular movies in it.
+        $response = $genre
+            ? $this->tmdb->get('/discover/movie', ['with_genres' => $genre, 'sort_by' => 'popularity.desc', 'vote_count.gte' => 50, 'include_adult' => 'false', 'page' => $page], Tmdb::HOURS_6)
+            : $this->tmdb->get('/movie/now_playing', ['page' => $page], Tmdb::HOUR);
 
         return view('movies.index', [
             'nowPlayingMovies' => $response['results'] ?? [],
-            'genres' => $this->tmdb->movieGenres(),
+            'genres' => $genres,
+            'genre' => $genre,
             'currentPage' => $response['page'] ?? $page,
             'totalPages' => min($response['total_pages'] ?? 1, 500), // TMDB caps paging at 500
         ]);

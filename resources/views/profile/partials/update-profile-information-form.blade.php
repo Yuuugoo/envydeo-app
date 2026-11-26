@@ -1,4 +1,5 @@
-<section x-data="{ avatarPreview: '{{ Auth::user()->getFirstMediaUrl('avatar') ?: 'https://ui-avatars.com/api/?name=' . urlencode(Auth::user()->name) }}' }">
+{{-- avatarPreview starts as the saved photo (or none → initials). Nothing is sent to outside avatar services. --}}
+<section x-data="{ avatarPreview: @js(Auth::user()->avatarUrl()), changed: false }">
 
     <form method="post" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="mt-6 space-y-6">
         @csrf
@@ -9,10 +10,12 @@
 
             <div class="relative w-32 h-32 mx-auto">
                 <img
+                    x-show="avatarPreview"
                     :src="avatarPreview"
                     alt="Avatar Preview"
                     class="w-full h-full rounded-full object-cover border-4 border-white"
                 >
+                <span x-show="!avatarPreview" class="grid size-full place-items-center rounded-full border-4 border-white bg-gradient-to-br from-brand-500 to-emerald-700 text-3xl font-bold text-white">{{ Auth::user()->initials() }}</span>
 
                 <label for="avatar-upload" class="absolute bottom-0 right-0 bg-green-500 p-2 rounded-full cursor-pointer shadow-lg">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -31,11 +34,14 @@
                             const file = $event.target.files[0];
                             if (file) {
                                 avatarPreview = URL.createObjectURL(file);
+                                changed = true;
                             }
                         "
                     />
                 </label>
             </div>
+            <p x-show="changed" x-cloak class="mt-3 text-sm font-semibold text-amber-300">New photo picked. Tap <strong>Save</strong> below to keep it.</p>
+            <x-input-error class="mt-2 text-red-400" :messages="$errors->get('avatar')" />
         </div>
 
         <div class="mb-4">
