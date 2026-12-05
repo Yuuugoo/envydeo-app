@@ -1,4 +1,4 @@
-{{-- Heroicons (MIT). Usage: <x-icon name="search" class="size-5" />  —  solid icons end in "-solid". --}}
+{{-- Heroicons (MIT). Usage: <x-icon name="search" class="size-5" />  -  solid icons end in "-solid". --}}
 @props(['name'])
 
 @php

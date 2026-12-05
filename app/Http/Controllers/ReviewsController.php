@@ -11,7 +11,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
- * /reviews — what critics and audiences are saying.
+ * /reviews: what critics and audiences are saying.
  *  - "Latest": recent TMDB reviews for this week's trending movies & shows.
  *  - "What you watched": the same for titles in your Envydeo diary, next to your own verdict.
  * Full review text comes from TMDB's API. IMDb and Rotten Tomatoes don't offer their reviews

@@ -2,12 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\MovieNightEvent;
 use App\Services\MovieNightDealer;
 use App\Services\Tmdb;
 use App\Services\ViewerRegion;
-use App\Support\MovieNightThemes;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
 class MovieController extends Controller
@@ -16,8 +13,8 @@ class MovieController extends Controller
 
     /**
      * Home. Signed-in users with a profile get "Tonight" (friends, overlaps, rooms).
-     * Everyone else gets the landing page: a playable Movie Night demo deck, how it works,
-     * mood presets and what people matched on this week.
+     * Everyone else gets the social landing page: a sample feed, how it works and the
+     * social features. Movie Night is a supporting section, not the pitch.
      */
     public function index()
     {
@@ -32,14 +29,12 @@ class MovieController extends Controller
 
         return view('index', [
             'genres' => $this->tmdb->movieGenres(),
-            'deck' => Cache::remember('home:demo-deck', Tmdb::HOURS_6, fn () => $this->demoDeck()),
-            'mostMatched' => Cache::remember('home:most-matched', Tmdb::HOUR, fn () => $this->mostMatched()),
-            'themes' => MovieNightThemes::THEMES,
+            'deck' => Cache::remember('home:sample-posters', Tmdb::HOURS_6, fn () => $this->samplePosters()),
         ]);
     }
 
-    /** 12 well-known trending movies with posters for the landing-page swipe demo. */
-    private function demoDeck(): array
+    /** 12 trending movies with posters, used as the sample feed's thumbnails. */
+    private function samplePosters(): array
     {
         return collect($this->tmdb->get('/trending/movie/week', [], Tmdb::HOURS_6)['results'] ?? [])
             ->filter(fn ($m) => !empty($m['poster_path']) && ($m['vote_count'] ?? 0) >= 100)
@@ -53,34 +48,6 @@ class MovieController extends Controller
                 'genre_ids' => $m['genre_ids'] ?? [],
             ])
             ->values()->all();
-    }
-
-    /**
-     * Movies most often matched in Movie Night rooms over the last 7 days, from the
-     * anonymous `matched` events (only the TMDB id is used). Empty until there is data.
-     */
-    private function mostMatched(): array
-    {
-        $counts = MovieNightEvent::where('event', 'matched')->where('created_at', '>=', now()->subWeek())
-            ->pluck('meta')
-            ->map(fn ($meta) => (int) ($meta['tmdb_id'] ?? 0))
-            ->filter()
-            ->countBy()
-            ->sortDesc()
-            ->take(12);
-
-        if ($counts->isEmpty()) {
-            return [];
-        }
-
-        $details = $this->tmdb->many($counts->keys()->mapWithKeys(fn ($id) => [$id => ["/movie/{$id}"]])->all(), Tmdb::DAY);
-
-        return $counts->map(fn ($n, $id) => empty($details[$id]['id']) ? null : [
-            'id' => $id,
-            'title' => $details[$id]['title'] ?? '',
-            'poster_path' => $details[$id]['poster_path'] ?? null,
-            'matches' => $n,
-        ])->filter()->values()->all();
     }
 
     public function list()

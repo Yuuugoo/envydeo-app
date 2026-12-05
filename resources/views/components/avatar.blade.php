@@ -1,4 +1,4 @@
-{{-- <x-avatar :user="$user" size="md" ring /> — photo if uploaded, otherwise initials. --}}
+{{-- <x-avatar :user="$user" size="md" ring /> - photo if uploaded, otherwise initials. --}}
 @props(['user', 'size' => 'md', 'ring' => false])
 
 @php

@@ -8,7 +8,7 @@ use App\Services\SocialGraph;
 use Livewire\Component;
 use Livewire\WithPagination;
 
-/** /notifications — all notifications, follow requests (accept/decline) and the push toggle. */
+/** /notifications: all notifications, follow requests (accept/decline) and the push toggle. */
 class NotificationsPage extends Component
 {
     use WithPagination;

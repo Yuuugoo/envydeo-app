@@ -139,7 +139,7 @@ class MovieNightCards
     {
         $img = imagecreatetruecolor($w, $h);
         imagealphablending($img, true);
-        // Note: no imageantialias() — GD ignores alpha when anti-aliasing lines, which would turn
+        // Note: no imageantialias() - GD ignores alpha when anti-aliasing lines, which would turn
         // every gradient into a solid band. TrueType text is anti-aliased regardless.
         imagefilledrectangle($img, 0, 0, $w, $h, imagecolorallocate($img, 10, 14, 21));
 

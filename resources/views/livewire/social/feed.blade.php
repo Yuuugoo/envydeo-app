@@ -215,11 +215,16 @@
             @foreach ($groups as $g => $group)
                 @foreach ($group['checkIns'] as $i => $checkIn)
                     <div x-show="group === {{ $g }} && index === {{ $i }}" class="flex min-h-0 flex-1 flex-col">
-                        {{-- progress bars --}}
-                        <div class="flex gap-1 px-3 pt-3">
-                            @foreach ($group['checkIns'] as $j => $_)
-                                <span class="h-0.5 flex-1 rounded-full {{ $j <= $i ? 'bg-white' : 'bg-white/30' }}"></span>
-                            @endforeach
+                        {{-- progress bars + close (inside the story column, clear of the app nav) --}}
+                        <div class="flex items-center gap-3 px-3 pt-3">
+                            <div class="flex flex-1 gap-1">
+                                @foreach ($group['checkIns'] as $j => $_)
+                                    <span class="h-0.5 flex-1 rounded-full {{ $j <= $i ? 'bg-white' : 'bg-white/30' }}"></span>
+                                @endforeach
+                            </div>
+                            <button type="button" @click="close()" class="grid size-9 shrink-0 place-items-center rounded-full bg-white/10 text-white backdrop-blur transition hover:bg-white/20" aria-label="Close">
+                                <x-icon name="x" class="size-5" />
+                            </button>
                         </div>
                         <div class="relative flex min-h-0 flex-1 flex-col pt-2">
                             <livewire:social.check-in-card :check-in-id="$checkIn->id" variant="story" :key="'story-' . $checkIn->id" />
@@ -231,8 +236,5 @@
                 @endforeach
             @endforeach
         </div>
-        <button type="button" @click="close()" class="absolute right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-10 grid size-10 place-items-center rounded-full bg-white/10 text-white backdrop-blur" aria-label="Close">
-            <x-icon name="x" class="size-5" />
-        </button>
     </div>
 </div>

@@ -6,7 +6,7 @@
              @keydown.escape.window="$wire.set('open', false); document.documentElement.classList.remove('overflow-hidden')">
             <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" @click="$wire.set('open', false); document.documentElement.classList.remove('overflow-hidden')"></div>
 
-            <form wire:submit="share" class="relative flex max-h-[92svh] w-full max-w-lg flex-col rounded-t-3xl bg-ink-900 shadow-2xl ring-1 ring-white/10 sm:rounded-3xl">
+            <form wire:submit="share" class="relative flex max-h-[92svh] w-full max-w-lg flex-col rounded-t-3xl bg-ink-900 shadow-2xl ring-1 ring-white/10 sm:max-h-[calc(100svh-9rem)] sm:rounded-3xl">
                 <header class="flex items-center justify-between border-b border-white/5 px-5 py-4">
                     <div>
                         <h2 id="checkin-title" class="font-extrabold text-white">What are you watching tonight?</h2>

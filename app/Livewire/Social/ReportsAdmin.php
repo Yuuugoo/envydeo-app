@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 use Livewire\WithPagination;
 
-/** /admin/reports — moderation queue (admins only): remove reported content or dismiss. */
+/** /admin/reports: moderation queue (admins only): remove reported content or dismiss. */
 class ReportsAdmin extends Component
 {
     use WithPagination;

@@ -1,7 +1,7 @@
 @php
     $host = $participants->firstWhere('is_host', true);
     $isHost = (bool) $me?->is_host;
-    // Solo = swiping alone (Decide for me, or a host who started without friends) — not a lobby waiting for people.
+    // Solo = swiping alone (Decide for me, or a host who started without friends) - not a lobby waiting for people.
     $isSolo = $participants->count() === 1 && $status !== 'lobby';
     $filters = $room->filters;
     $filterChips = array_values(array_filter([

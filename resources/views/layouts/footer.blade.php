@@ -6,7 +6,7 @@
                 <x-logo />
             </a>
             <p class="mt-4 hidden text-sm leading-relaxed text-gray-400 md:block">
-                Pick tonight’s movie with friends, share what you’re watching, and keep track of what you all want to see.
+                See what your friends loved, keep track of what you watch, and decide what to watch together.
             </p>
         </div>
 
