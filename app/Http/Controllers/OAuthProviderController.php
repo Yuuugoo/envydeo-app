@@ -74,7 +74,7 @@ class OAuthProviderController extends Controller
 
             Auth::login($user);
 
-            return redirect()->intended(route('movie.index', [], false));
+            return \App\Support\AfterLogin::redirect($request);
 
         } catch (\Exception $e) {
             Log::error('OAuth login failed', [

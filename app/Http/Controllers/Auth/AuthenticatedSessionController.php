@@ -28,7 +28,7 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('movie.index', absolute: false));
+        return \App\Support\AfterLogin::redirect($request);
     }
 
     /**

@@ -97,14 +97,15 @@ public/img/logo/                     Envydeo logos; public/build = Vite output (
 | GET | `/search?query=&media_type=&sort_by=&page=` | SearchController@results | `search.results` |
 | GET | `/watchlist` | WatchlistController@index | redirects guests to login |
 | GET | `/login/{provider}`, `/login/{provider}/envydeo/callback` | OAuthProviderController | guest only |
-| — | `/login`, `/register`, `/profile`, password/verify routes | Breeze | after auth → `movie.index` |
+| — | `/login`, `/register`, `/profile`, password/verify routes | Breeze | after auth → `movie.index`, or `/welcome` first if no username (`AfterLogin`) |
 
 ## Home page: Movie Night first, not a streaming catalogue
 
 **Identity:** Envydeo is about deciding and watching *together tonight*. It is not a streaming library (Netflix) and not a film diary (Letterboxd). The owner chose (Nov 2026) to drop the autoplay backdrop carousel and genre rows for this reason. Don't bring back streaming-style heroes, "Play/Continue watching" language, star ratings or diary framing.
 
 `MovieController@index` serves two pages:
-- **Visitors** (and signed-in users without a username) get `index.blade.php`, the landing page:
+- **Signed-in users without a username** are sent to `/welcome` ("Set up your profile") instead. `App\Support\AfterLogin::redirect()` does this right after email login, registration and Google/GitHub sign-in, passing the page they were heading to as `?next=`; Home (`/`) redirects there too.
+- **Visitors** get `index.blade.php`, the landing page:
   - Hero copy plus a **playable demo deck**: `swipeDeck({ demo: true })`. Likes stay in the browser, and after 3 likes it shows "Swipe with friends". The cards come from `/trending/movie/week`, cached 6h (`home:demo-deck`).
   - "How a movie night works", mood presets (`MovieNightThemes`, posting to `/movie-night/quick`), and a "Movie night doesn't end at the match" feature trio.
   - **Most matched this week:** built from anonymous `matched` events, whose `meta.tmdb_id` is recorded in `Room`. It is cached 1h (`home:most-matched`) and needs at least 4 titles; otherwise one popular poster row is shown instead.

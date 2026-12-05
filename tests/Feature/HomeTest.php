@@ -100,9 +100,9 @@ class HomeTest extends TestCase
         $this->actingAs($ana)->get('/feed?tonight=12')->assertRedirect(route('movie.index', ['tonight' => 12]));
     }
 
-    public function test_signed_in_users_without_a_profile_still_get_the_landing_page(): void
+    public function test_signed_in_users_without_a_profile_are_sent_to_profile_setup(): void
     {
         $this->actingAs(User::factory()->create(['username' => null]))->get('/')
-            ->assertOk()->assertSee('Set up your profile');
+            ->assertRedirect(route('welcome'));
     }
 }

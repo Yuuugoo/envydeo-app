@@ -26,6 +26,7 @@ class RegistrationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('movie.index', absolute: false));
+        // New accounts set up their profile (username) first.
+        $response->assertRedirect(route('welcome', ['next' => route('movie.index', absolute: false)]));
     }
 }

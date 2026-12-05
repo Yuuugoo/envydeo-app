@@ -25,6 +25,11 @@ class MovieController extends Controller
             return view('home.tonight');
         }
 
+        // Signed in but no profile yet: set it up first (no hunting for it in the menu).
+        if (auth()->check()) {
+            return redirect()->route('welcome');
+        }
+
         return view('index', [
             'genres' => $this->tmdb->movieGenres(),
             'deck' => Cache::remember('home:demo-deck', Tmdb::HOURS_6, fn () => $this->demoDeck()),
