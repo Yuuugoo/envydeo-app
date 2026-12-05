@@ -1,4 +1,4 @@
-{{-- <x-verdict value="loved" /> — Envydeo's verdict pill (😍 Loved it · 👍 Good · 😐 Meh · 👎 Skip it). --}}
+{{-- <x-verdict value="loved" /> - Envydeo's verdict pill (😍 Loved it · 👍 Good · 😐 Meh · 👎 Skip it). --}}
 @props(['value', 'size' => 'sm', 'friends' => false])
 
 @php

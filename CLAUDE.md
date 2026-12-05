@@ -1,4 +1,4 @@
-# Envydeo — Project Structure & Guide
+# Envydeo: Project Structure & Guide
 
 Envydeo is a movie / TV-show discovery site built on the **TALL stack**
 (Tailwind CSS 4 + DaisyUI 5, Alpine.js, Laravel 12, Livewire 3), centred on **Movie Night Matcher**.
@@ -8,7 +8,7 @@ services via "Where to watch" (TMDB watch providers, data by JustWatch), and tra
 
 > Branches: `wo-vidfast` (this direction) removed the old third-party `vidfast` player and the watch-progress
 > feature that depended on it. `w-vidfast` is a snapshot of the site with the player. Don't reintroduce
-> embedded streaming players — `tests/Feature/MovieNightTest.php` asserts pages contain no `vidfast`.
+> embedded streaming players; `tests/Feature/MovieNightTest.php` asserts pages contain no `vidfast`.
 
 ## Tech stack
 
@@ -29,13 +29,13 @@ Browser ──► routes/web.php ──► Controller ──► App\Services\Tmd
 Home page sections lazy-load JSON from /api/* endpoints via fetch() + IntersectionObserver.
 ```
 
-## TMDB access — ALWAYS go through `App\Services\Tmdb`
+## TMDB access: ALWAYS go through `App\Services\Tmdb`
 
 `app/Services/Tmdb.php` is the only place that talks to TMDB.
 
-- `get($path, $query = [], $ttl)` — one cached request. Returns decoded JSON, or `[]` on failure (failures are never cached).
-- `many([$key => [$path, $query], ...], $ttl)` — cache hits are read from the cache. Misses are sent **concurrently** through `Http::pool` (in batches of 20). Results come back keyed like the input.
-- `movieGenres()` / `tvGenres()` — `Collection` of id ⇒ name, cached for a week.
+- `get($path, $query = [], $ttl)` - one cached request. Returns decoded JSON, or `[]` on failure (failures are never cached).
+- `many([$key => [$path, $query], ...], $ttl)` - cache hits are read from the cache. Misses are sent **concurrently** through `Http::pool` (in batches of 20). Results come back keyed like the input.
+- `movieGenres()` / `tvGenres()`: `Collection` of id ⇒ name, cached for a week.
 - TTL constants (seconds): `MINUTES_10`, `HOUR`, `HOURS_6`, `DAY`, `WEEK`.
 - Requests use a 5s connect timeout, a 10s timeout and 2 retries.
 
@@ -51,7 +51,7 @@ app/
     MovieController.php              home page, /movies list + details, all /api/* JSON endpoints
     ShowsController.php              /shows list + details (seasons/episodes fetched in parallel)
     SearchController.php             /search results page (movie + tv search in parallel, sort/filter)
-    WatchlistController.php          /watchlist (auth) — movie details for saved tmdb_ids
+    WatchlistController.php          /watchlist (auth): movie details for saved tmdb_ids
     OAuthProviderController.php      Socialite redirect + callback, avatar import via medialibrary
     ProfileController.php, Auth/*    Laravel Breeze (login, register, reset, verify, profile)
   Livewire/
@@ -69,7 +69,7 @@ resources/
     layouts/main.blade.php           main layout used by all site pages (@extends + @section('content'))
     layouts/app|guest.blade.php      Breeze component layouts (<x-app-layout>/<x-guest-layout>)
     layouts/nav.blade.php            top nav + DaisyUI mobile drawer; footer.blade.php
-    index.blade.php                  HOME for visitors: Movie Night landing (demo deck, moods, most matched)
+    index.blade.php                  HOME for visitors: social landing (sample feed, how it works, social features)
     home/tonight.blade.php           HOME for signed-in users: Livewire social.feed (home + friends feed in one)
     movies/index|details.blade.php   now-playing grid w/ pagination; movie page (where to watch, trailer, tabs)
     shows/index|details.blade.php    trending TV grid; show page (episodes by season, similar, images)
@@ -97,18 +97,18 @@ public/img/logo/                     Envydeo logos; public/build = Vite output (
 | GET | `/search?query=&media_type=&sort_by=&page=` | SearchController@results | `search.results` |
 | GET | `/watchlist` | WatchlistController@index | redirects guests to login |
 | GET | `/login/{provider}`, `/login/{provider}/envydeo/callback` | OAuthProviderController | guest only |
-| — | `/login`, `/register`, `/profile`, password/verify routes | Breeze | after auth → `movie.index`, or `/welcome` first if no username (`AfterLogin`) |
+| n/a | `/login`, `/register`, `/profile`, password/verify routes | Breeze | after auth → `movie.index`, or `/welcome` first if no username (`AfterLogin`) |
 
-## Home page: Movie Night first, not a streaming catalogue
+## Home page: social recommendations first, Movie Night as the payoff
 
-**Identity:** Envydeo is about deciding and watching *together tonight*. It is not a streaming library (Netflix) and not a film diary (Letterboxd). The owner chose (Nov 2026) to drop the autoplay backdrop carousel and genre rows for this reason. Don't bring back streaming-style heroes, "Play/Continue watching" language, star ratings or diary framing.
+**Identity:** Envydeo is a social recommendation app for people who watch together. Visitors should meet people and their taste first; Movie Night is the "decide together" tool, not the pitch. It is not a streaming library (no "Play/Continue watching") and not a star-rating site (verdicts, not scores). The owner changed direction in Dec 2026 from a Movie Night-first landing page to a social-first one; keep the landing page people-led, not tool-led.
 
 `MovieController@index` serves two pages:
 - **Signed-in users without a username** are sent to `/welcome` ("Set up your profile") instead. `App\Support\AfterLogin::redirect()` does this right after email login, registration and Google/GitHub sign-in, passing the page they were heading to as `?next=`; Home (`/`) redirects there too.
-- **Visitors** get `index.blade.php`, the landing page:
-  - Hero copy plus a **playable demo deck**: `swipeDeck({ demo: true })`. Likes stay in the browser, and after 3 likes it shows "Swipe with friends". The cards come from `/trending/movie/week`, cached 6h (`home:demo-deck`).
-  - "How a movie night works", mood presets (`MovieNightThemes`, posting to `/movie-night/quick`), and a "Movie night doesn't end at the match" feature trio.
-  - **Most matched this week:** built from anonymous `matched` events, whose `meta.tmdb_id` is recorded in `Room`. It is cached 1h (`home:most-matched`) and needs at least 4 titles; otherwise one popular poster row is shown instead.
+- **Visitors** get `index.blade.php`, the social landing page:
+  - Hero: "What your friends loved. What to watch next." with a **labelled sample feed**. The people are fictional; the posters are real trending titles from `/trending/movie/week`, cached 6h (`home:sample-posters`). Keep the "Example" / "Sample feed" labels; never present it as real activity.
+  - A compact "How it works" trio, a "Made for the group chat" trio (verdicts, Tonight, watchlist overlap), the popular poster row, then a secondary "Watching together?" band for Movie Night / Watch Along.
+  - Moods and the playable demo deck live on `/movie-night`; don't put them back on Home. The old "Most matched this week" row was removed in Dec 2026.
 - **Signed-in users with a username** get `home/tonight.blade.php`. **Home and the friends feed are one page:** the Livewire `social.feed` (`App\Livewire\Social\Feed`) renders, in order:
   - A "What are you watching tonight, {name}?" post bar, which opens the check-in sheet. There's no greeting or Movie Night buttons; the Movie Night tab covers those.
   - The friends' "Tonight" stories with the story viewer (`?tonight={checkInId}` opens one).
@@ -122,7 +122,7 @@ public/img/logo/                     Envydeo logos; public/build = Vite output (
 - Nav order is Home, Movie Night, Movies, TV Shows, Reviews. The mobile tab bar is Home, Movie Night, +, Reviews, Profile.
 - **Footer:** on phones it shows only the logo, the copyright and the required TMDB / DB-IP credits. The description and link columns appear from `md` up.
 
-## Movie Night Matcher (`/movie-night`), the signature feature
+## Movie Night Matcher (`/movie-night`), a signature feature
 
 Friends swipe the same deck of movies, each on their own device. The first movie **everyone** likes is the match.
 

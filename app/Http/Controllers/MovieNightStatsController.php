@@ -39,7 +39,7 @@ class MovieNightStatsController extends Controller
             'kpis' => [
                 ['label' => 'Match rate', 'value' => $this->pct($matchedRooms->count(), $startedRooms->count()), 'hint' => 'Started rooms that ended in a match'],
                 ['label' => 'Invite → join', 'value' => $this->pct($by('joined')->count(), $by('invite_opened')->count()), 'hint' => 'Invite links opened that turned into a join'],
-                ['label' => 'Avg. people per group', 'value' => $groupStarts->isEmpty() ? '—' : number_format($groupStarts->avg(fn ($e) => $e->meta['participants']), 1), 'hint' => 'Rooms started with 2+ people'],
+                ['label' => 'Avg. people per group', 'value' => $groupStarts->isEmpty() ? 'n/a' : number_format($groupStarts->avg(fn ($e) => $e->meta['participants']), 1), 'hint' => 'Rooms started with 2+ people'],
                 ['label' => 'Median time to match', 'value' => $this->duration($this->median($seconds)), 'hint' => 'From start to the match'],
             ],
             'kinds' => $this->countBy($created, 'kind', ['group' => 'Group rooms', 'solo' => 'Decide for me']),
@@ -75,7 +75,7 @@ class MovieNightStatsController extends Controller
 
     private function pct(int $part, int $whole): string
     {
-        return $whole ? round($part / $whole * 100) . '%' : '—';
+        return $whole ? round($part / $whole * 100) . '%' : 'n/a';
     }
 
     private function median(Collection $sorted): ?float
@@ -91,7 +91,7 @@ class MovieNightStatsController extends Controller
     private function duration(?float $seconds): string
     {
         if ($seconds === null) {
-            return '—';
+            return 'n/a';
         }
 
         return $seconds < 60 ? round($seconds) . 's' : floor($seconds / 60) . 'm ' . str_pad((string) round(fmod($seconds, 60)), 2, '0', STR_PAD_LEFT) . 's';

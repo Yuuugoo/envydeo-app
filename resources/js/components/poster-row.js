@@ -11,7 +11,7 @@
  *   url      JSON endpoint to lazy-load (when `items` is not given)
  *   key      property of the JSON response that holds the list (default "movies")
  *   items    preloaded items (skips fetching)
- *   type     "movie" | "tv" — used for links when items lack media_type
+ *   type     "movie" | "tv" - used for links when items lack media_type
  *   variant  "poster" | "backdrop"
  *   genres   { id: name } map (overridden by `genres` in the JSON response)
  *   limit    max unique items (default 30)

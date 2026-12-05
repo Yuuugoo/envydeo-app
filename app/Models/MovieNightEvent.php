@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Anonymous Movie Night analytics. Stores only the event name, the room and
- * non-personal details (e.g. theme, share channel) — never IPs, names or user ids.
+ * non-personal details (e.g. theme, share channel) - never IPs, names or user ids.
  */
 class MovieNightEvent extends Model
 {

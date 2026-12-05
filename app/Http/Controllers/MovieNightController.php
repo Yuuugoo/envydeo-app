@@ -47,7 +47,7 @@ class MovieNightController extends Controller
         return view('movie-night.show', ['room' => $room, 'meta' => $this->previewMeta($room)]);
     }
 
-    /** "Decide for me": instant solo deck (optionally themed) — the first movie you like wins. */
+    /** "Decide for me": instant solo deck (optionally themed) - the first movie you like wins. */
     public function quick(Request $request, MovieNightRooms $rooms)
     {
         $data = $request->validate(['theme' => ['nullable', Rule::in(MovieNightThemes::keys())]]);

@@ -8,7 +8,7 @@ use App\Services\SocialGraph;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
-/** /people — find people by name or @username; suggestions when the search is empty. */
+/** /people: find people by name or @username; suggestions when the search is empty. */
 class People extends Component
 {
     #[Url(as: 'q')]

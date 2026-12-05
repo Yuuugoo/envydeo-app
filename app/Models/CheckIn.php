@@ -20,7 +20,7 @@ class CheckIn extends Model
 {
     use Prunable;
 
-    public const PHOTO_DISK = 'local'; // private (storage/app/private) — served only through CheckInPhotoController
+    public const PHOTO_DISK = 'local'; // private (storage/app/private) - served only through CheckInPhotoController
 
     protected $fillable = ['user_id', 'tmdb_id', 'media_type', 'movie', 'caption', 'photo_path', 'keep', 'expires_at'];
 

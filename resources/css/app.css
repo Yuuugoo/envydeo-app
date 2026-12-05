@@ -6,7 +6,7 @@
 @source '../**/*.js';
 
 /* ---------------------------------------------------------------------------
- | DaisyUI — single custom dark theme built around the logo green
+ | DaisyUI: single custom dark theme built around the logo green
  * ------------------------------------------------------------------------ */
 @plugin "daisyui" {
     themes: false;

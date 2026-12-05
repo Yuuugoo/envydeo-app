@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Livewire\Social\Feed;
 use App\Models\Follow;
 use App\Models\MatchRoom;
-use App\Models\MovieNightEvent;
 use App\Models\User;
 use App\Models\Watchlist;
 use App\Notifications\MovieNightInvite;
@@ -40,29 +39,21 @@ class HomeTest extends TestCase
         return User::factory()->create(['name' => ucfirst($username), 'username' => $username]);
     }
 
-    public function test_visitors_get_the_movie_night_landing_page(): void
+    public function test_visitors_get_the_social_landing_page(): void
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('Pick tonight’s movie together', false)
-            ->assertSee('swipeDeck(', false)        // playable demo deck
-            ->assertSee('Movie 1')                  // dealt from trending
-            ->assertSee('What’s the mood?', false)
-            ->assertDontSee('heroCarousel')         // the streaming-style carousel is gone
+            ->assertSee('What your friends loved.')
+            ->assertSee('What to watch next.')
+            ->assertSee('Create your profile')
+            ->assertSee('Sample feed')                 // labelled example feed
+            ->assertSee('Movie 1')                     // sample posters come from trending
+            ->assertSee('Made for the group chat')
+            ->assertDontSee('swipeDeck(', false)       // the Movie Night demo moved to /movie-night
+            ->assertDontSee('What’s the mood?', false) // moods live on /movie-night now
+            ->assertDontSee('Most matched this week')
+            ->assertDontSee('heroCarousel')            // the streaming-style carousel is gone
             ->assertDontSee('Details &amp; where to watch', false);
-    }
-
-    public function test_landing_page_shows_most_matched_movies_from_anonymous_events(): void
-    {
-        foreach ([107, 107, 107, 108, 108, 109, 110] as $id) {
-            MovieNightEvent::create(['event' => 'matched', 'meta' => ['how' => 'unanimous', 'tmdb_id' => $id]]);
-        }
-        $old = MovieNightEvent::create(['event' => 'matched', 'meta' => ['tmdb_id' => 111]]); // too old
-        $old->forceFill(['created_at' => now()->subDays(10)])->save();
-
-        $this->get('/')->assertOk()
-            ->assertSeeInOrder(['Most matched this week', 'Movie 107', '3 matches', 'Movie 108', '2 matches'])
-            ->assertDontSee('Movie 111');
     }
 
     public function test_signed_in_users_get_tonight_with_overlaps_and_can_start_a_night(): void

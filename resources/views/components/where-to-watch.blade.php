@@ -1,6 +1,6 @@
 {{--
     Legal streaming / rent / buy options for one title in the visitor's country.
-    Data: MovieNightDealer::whereToWatch() (TMDB watch providers, powered by JustWatch — attribution required).
+    Data: MovieNightDealer::whereToWatch() (TMDB watch providers, powered by JustWatch - attribution required).
     <x-where-to-watch :data="$whereToWatch" region="PH" :regions="$regions" />   (with a country picker)
     <x-where-to-watch :data="$whereToWatch" region="Philippines" />                (fixed label, no picker)
     The country comes from App\Services\ViewerRegion (picked country → IP → browser language).
