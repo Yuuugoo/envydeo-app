@@ -107,7 +107,7 @@ class WatchAlongTest extends TestCase
         $this->playingAt($party, 3725); // 1:02:05
 
         $first = $this->actingAs($ana)->postJson(route('watch-along.react', $party->code), ['kind' => 'scream'])
-            ->assertOk()->assertJsonPath('emoji', '😱')->json();
+            ->assertOk()->assertJsonPath('emoji', 'scream')->json();
         $this->assertEqualsWithDelta(3725, $first['pos'], 2);
 
         $this->postJson(route('watch-along.react', $party->code), ['kind' => 'text', 'body' => 'no way'])->assertOk()->assertJsonPath('body', 'no way');

@@ -18,7 +18,7 @@
                 <label>
                     <input type="radio" value="discover" wire:model.live="source" class="peer sr-only">
                     <span class="flex h-full cursor-pointer flex-col rounded-2xl p-3 ring-1 ring-white/10 transition hover:bg-white/5 peer-checked:bg-brand-600/20 peer-checked:ring-brand-400 peer-focus-visible:outline-2 peer-focus-visible:outline-brand-400">
-                        <span class="flex items-center gap-2 text-sm font-bold text-white"><x-icon name="sparkles" class="size-4" /> Discover</span>
+                        <span class="flex items-center gap-2 text-sm font-bold text-white"><x-icon name="search" class="size-4" /> Discover</span>
                         <span class="mt-1 text-xs text-gray-400">Fresh picks from your filters</span>
                     </span>
                 </label>
@@ -128,7 +128,7 @@
     @enderror
 
     <button type="submit" class="btn-brand w-full !py-3.5 text-base" wire:loading.attr="disabled" wire:target="create">
-        <span wire:loading.remove wire:target="create" class="flex items-center gap-2"><x-icon name="sparkles" class="size-5" /> Create room</span>
+        <span wire:loading.remove wire:target="create" class="flex items-center gap-2"><x-icon name="film-strip" class="size-5" /> Create room</span>
         <span wire:loading wire:target="create" class="flex items-center gap-2"><span class="loading loading-spinner loading-sm"></span> Dealing the deck…</span>
     </button>
 </form>

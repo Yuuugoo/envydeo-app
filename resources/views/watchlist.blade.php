@@ -15,7 +15,7 @@
         @if (count($movies))
             <form method="POST" action="{{ route('movie-night.watchlist') }}">
                 @csrf
-                <button type="submit" class="btn-brand"><x-icon name="sparkles" class="size-5" /> Watchlist Showdown</button>
+                <button type="submit" class="btn-brand"><x-icon name="film-strip" class="size-5" /> Watchlist Showdown</button>
             </form>
         @endif
     </header>

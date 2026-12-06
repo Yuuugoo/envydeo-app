@@ -160,7 +160,7 @@ export default ({ urls, initial, code }) => ({
 
     float(r) {
         const id = `${r.id}-${Math.random()}`;
-        this.floaters.push({ id, emoji: r.kind === 'text' ? '💬' : r.emoji, name: r.name.split(' ')[0], body: r.body, x: 10 + Math.random() * 70 });
+        this.floaters.push({ id, emoji: r.kind === 'text' ? 'speech' : r.emoji, name: r.name.split(' ')[0], body: r.body, x: 10 + Math.random() * 70 });
         setTimeout(() => (this.floaters = this.floaters.filter((f) => f.id !== id)), 3200);
     },
 

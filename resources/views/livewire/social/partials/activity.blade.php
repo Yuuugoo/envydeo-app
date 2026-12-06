@@ -29,7 +29,7 @@
                 </a>
             @endif
             <div class="min-w-0 flex-1">
-                <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-300">🍿 It’s a match</p>
+                <p class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-300"><x-icon name="film-strip" class="size-3.5" /> It’s a match</p>
                 <p class="mt-1 text-sm text-gray-200">
                     <a href="{{ $actor->profileUrl() }}" class="font-bold text-white hover:text-brand-300">{{ $isMe ? 'You' : $actor->name }}</a>
                     {{ $isMe ? 'are' : 'is' }} watching
@@ -55,7 +55,7 @@
                 </a>
             @endif
             <div class="min-w-0 flex-1">
-                <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-sky-300">🎬 Watched together</p>
+                <p class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-sky-300"><x-icon name="play-solid" class="size-3.5" /> Watched together</p>
                 <p class="mt-1 text-sm text-gray-200">
                     <a href="{{ $actor->profileUrl() }}" class="font-bold text-white hover:text-brand-300">{{ $isMe ? 'You' : $actor->name }}</a>
                     @if ($with->isNotEmpty() || $guests)
@@ -71,7 +71,7 @@
                 @if (!empty($data['reactions']))
                     <p class="mt-1 flex flex-wrap gap-x-2 text-xs text-gray-300">
                         @foreach (array_slice($data['reactions'], 0, 4, true) as $kind => $n)
-                            <span>{{ $kinds[$kind][0] ?? '' }} {{ $n }}</span>
+                            <span class="inline-flex items-center gap-1"><x-emoji :name="$kinds[$kind][0] ?? 'speech'" class="size-4" /> {{ $n }}</span>
                         @endforeach
                     </p>
                 @endif

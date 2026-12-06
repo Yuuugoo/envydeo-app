@@ -5,7 +5,7 @@ namespace App\Notifications;
 use App\Models\CheckIn;
 use App\Models\User;
 
-/** The Locket-style moment: "Ana is watching Dune 🍿" lands on friends' phones. */
+/** The Locket-style moment: "Ana is watching Dune" lands on friends' phones. */
 class FriendCheckedIn extends SocialNotification
 {
     public function __construct(User $actor, public CheckIn $checkIn)
@@ -17,7 +17,7 @@ class FriendCheckedIn extends SocialNotification
     {
         $title = $this->checkIn->movie['title'] ?? 'something';
 
-        return "is watching {$title} 🍿" . ($this->checkIn->photo_path ? ' 📷' : '');
+        return "is watching {$title}" . ($this->checkIn->photo_path ? ' with a photo' : '');
     }
 
     protected function url(): string

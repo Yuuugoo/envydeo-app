@@ -17,7 +17,7 @@
             </div>
         @else
             <a href="{{ route('welcome') }}" class="block rounded-3xl bg-brand-600/10 p-6 text-sm text-brand-200 ring-1 ring-brand-500/30 hover:bg-brand-600/15">
-                <strong class="text-white">Set up your social profile →</strong><br>Pick a username to follow friends, check in and post reviews.
+                <strong class="inline-flex items-center gap-1 text-white">Set up your social profile <x-icon name="arrow-right" class="size-3.5" /></strong><br>Pick a username to follow friends, check in and post reviews.
             </a>
         @endif
 

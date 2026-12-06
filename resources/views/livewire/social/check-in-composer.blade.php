@@ -89,10 +89,10 @@
                     <fieldset>
                         <legend class="sr-only">How long should it stay?</legend>
                         <div class="grid grid-cols-2 gap-2">
-                            @foreach ([false => ['🌙', 'Just tonight', 'Gone after 24h, photo too'], true => ['📌', 'Keep it', 'Stays on your profile']] as $value => [$emoji, $label, $hint])
+                            @foreach ([false => ['moon', 'Just tonight', 'Gone after 24h, photo too'], true => ['pin', 'Keep it', 'Stays on your profile']] as $value => [$emoji, $label, $hint])
                                 <button type="button" wire:click="$set('keep', {{ $value ? 'true' : 'false' }})" aria-pressed="{{ $keep === (bool) $value ? 'true' : 'false' }}"
                                         class="rounded-2xl px-3 py-2.5 text-left ring-1 transition {{ $keep === (bool) $value ? 'bg-brand-600/20 ring-2 ring-brand-400' : 'bg-white/[0.04] ring-white/10 hover:bg-white/[0.08]' }}">
-                                    <span class="block text-sm font-bold text-white">{{ $emoji }} {{ $label }}</span>
+                                    <span class="flex items-center gap-1.5 text-sm font-bold text-white"><x-emoji :name="$emoji" class="size-5" /> {{ $label }}</span>
                                     <span class="block text-[11px] text-gray-400">{{ $hint }}</span>
                                 </button>
                             @endforeach

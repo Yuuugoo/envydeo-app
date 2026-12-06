@@ -325,21 +325,21 @@ class WatchAlongController extends Controller
     private function summary(WatchParty $party): array
     {
         $reactions = $party->reactions()->with('member')->orderBy('position_s')->orderBy('id')->get();
-        $emoji = $reactions->where('kind', '!=', 'text');
+        $emojiReactions = $reactions->where('kind', '!=', 'text');
         $length = max($party->runtime_seconds, (int) $reactions->max('position_s'), 60);
         $bucket = max(60, (int) ceil($length / 80 / 60) * 60); // at most ~80 bars
 
-        $bars = collect(range(0, intdiv($length, $bucket)))->map(function ($i) use ($emoji, $bucket) {
-            $in = $emoji->filter(fn ($r) => intdiv($r->position_s, $bucket) === $i);
+        $bars = collect(range(0, intdiv($length, $bucket)))->map(function ($i) use ($emojiReactions, $bucket) {
+            $in = $emojiReactions->filter(fn ($r) => intdiv($r->position_s, $bucket) === $i);
 
             return ['start' => $i * $bucket, 'count' => $in->count(), 'kind' => $in->countBy('kind')->sortDesc()->keys()->first()];
         });
 
-        $moments = $bars->where('count', '>', 0)->sortByDesc('count')->take(3)->map(function ($bar) use ($emoji, $bucket) {
-            $in = $emoji->filter(fn ($r) => $r->position_s >= $bar['start'] && $r->position_s < $bar['start'] + $bucket);
+        $moments = $bars->where('count', '>', 0)->sortByDesc('count')->take(3)->map(function ($bar) use ($emojiReactions, $bucket) {
+            $in = $emojiReactions->filter(fn ($r) => $r->position_s >= $bar['start'] && $r->position_s < $bar['start'] + $bucket);
 
             return $bar + [
-                'emoji' => WatchPartyReaction::KINDS[$bar['kind']][0] ?? '✨',
+                'emoji' => WatchPartyReaction::KINDS[$bar['kind']][0] ?? 'speech',
                 'word' => WatchPartyReaction::KINDS[$bar['kind']][1] ?? 'reacted',
                 'names' => $in->map(fn ($r) => explode(' ', $r->member?->name ?? '')[0])->unique()->values()->all(),
             ];
@@ -349,7 +349,7 @@ class WatchAlongController extends Controller
             'bars' => $bars->all(),
             'max' => max(1, (int) $bars->max('count')),
             'moments' => $moments->all(),
-            'counts' => $emoji->countBy('kind')->sortDesc()->all(),
+            'counts' => $emojiReactions->countBy('kind')->sortDesc()->all(),
             'replay' => $reactions,
             'watched' => $party->positionSeconds(),
         ];

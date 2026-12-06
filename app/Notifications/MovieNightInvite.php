@@ -14,7 +14,7 @@ class MovieNightInvite extends SocialNotification
 
     protected function text(): string
     {
-        return 'invited you to movie night 🍿 Tap to join';
+        return 'invited you to movie night. Tap to join';
     }
 
     protected function url(): string

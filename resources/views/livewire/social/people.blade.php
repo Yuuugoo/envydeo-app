@@ -12,7 +12,7 @@
             <li class="flex items-center gap-3 py-3" wire:key="person-{{ $person->id }}">
                 <a href="{{ $person->profileUrl() }}"><x-avatar :user="$person" /></a>
                 <a href="{{ $person->profileUrl() }}" class="min-w-0 flex-1">
-                    <p class="truncate font-semibold text-white">{{ $person->name }} @if ($person->is_private) <span class="text-xs" title="Private account">🔒</span> @endif</p>
+                    <p class="flex items-center gap-1 truncate font-semibold text-white">{{ $person->name }} @if ($person->is_private) <x-icon name="lock-closed" class="size-3.5 text-gray-400" title="Private account" /> @endif</p>
                     <p class="truncate text-xs text-gray-400">
                         {{ '@' . $person->username }}
                         @if ($person->mutuals) · {{ $person->mutuals }} mutual {{ \Illuminate\Support\Str::plural('friend', $person->mutuals) }} @endif

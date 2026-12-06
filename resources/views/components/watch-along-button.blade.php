@@ -8,7 +8,7 @@
 @auth
     @if ($type === 'tv')
         <div x-data="{ open: false }" class="relative">
-            <button type="button" @click="open = !open" :aria-expanded="open" class="{{ $class }} w-full sm:w-auto">🎬 Watch along</button>
+            <button type="button" @click="open = !open" :aria-expanded="open" class="{{ $class }} inline-flex w-full items-center justify-center gap-1.5 sm:w-auto"><x-icon name="play-solid" class="size-4" /> Watch along</button>
             <form x-show="open" x-cloak x-transition @click.outside="open = false" method="POST" action="{{ route('watch-along.store') }}"
                   class="absolute left-0 top-full z-30 mt-2 w-64 rounded-2xl bg-ink-900 p-4 shadow-2xl ring-1 ring-white/10">
                 @csrf
@@ -31,7 +31,7 @@
             @csrf
             <input type="hidden" name="tmdb_id" value="{{ $tmdbId }}">
             <input type="hidden" name="type" value="movie">
-            <button type="submit" class="{{ $class }} w-full sm:w-auto" title="Press play together with friends, wherever they are">🎬 Watch along</button>
+            <button type="submit" class="{{ $class }} inline-flex w-full items-center justify-center gap-1.5 sm:w-auto" title="Press play together with friends, wherever they are"><x-icon name="play-solid" class="size-4" /> Watch along</button>
         </form>
     @endif
 @endauth

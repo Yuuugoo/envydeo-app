@@ -81,7 +81,7 @@
                             <li wire:key="party-{{ $party->id }}">
                                 <a href="{{ route('watch-along.show', $party->code) }}" class="flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-br from-sky-700/25 to-ink-900 p-4 ring-1 ring-sky-400/20 transition hover:ring-sky-300/50">
                                     <span class="min-w-0">
-                                        <span class="block truncate text-sm font-bold text-white">🎬 {{ $party->title() }}</span>
+                                        <span class="flex items-center gap-1.5 text-sm font-bold text-white"><x-icon name="play-solid" class="size-4 shrink-0" /> <span class="truncate">{{ $party->title() }}</span></span>
                                         <span class="block text-xs text-gray-400">{{ ['lobby' => 'Watch Along · getting ready', 'playing' => 'Watch Along · live now', 'paused' => 'Watch Along · paused'][$party->status] ?? 'Watch Along' }} · {{ $party->members_count }} {{ \Illuminate\Support\Str::plural('person', $party->members_count) }}</span>
                                     </span>
                                     <span class="rounded-lg bg-white/5 px-2 py-1 font-mono text-xs font-bold tracking-widest text-gray-300">{{ $party->code }}</span>
@@ -170,10 +170,10 @@
                                         <p class="truncate text-[11px] text-gray-400">& {{ $o['people']->take(2)->pluck('name')->map(fn ($n) => explode(' ', $n)[0])->implode(', ') }}{{ $o['people']->count() > 2 ? ' +' . ($o['people']->count() - 2) : '' }}</p>
                                     </div>
                                     @if ($isTv)
-                                        <a href="{{ $href }}#where-to-watch" class="mt-2 inline-block text-xs font-bold text-brand-300 hover:text-brand-200">📺 Where to watch</a>
+                                        <a href="{{ $href }}#where-to-watch" class="mt-2 inline-flex items-center gap-1 text-xs font-bold text-brand-300 hover:text-brand-200"><x-icon name="tv" class="size-3.5" /> Where to watch</a>
                                     @else
                                         <button type="button" wire:click="startNight({{ $m['id'] }})" wire:loading.attr="disabled" class="mt-2 rounded-full bg-brand-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-brand-500">
-                                            <span wire:loading.remove wire:target="startNight({{ $m['id'] }})">🍿 Movie night</span>
+                                            <span wire:loading.remove wire:target="startNight({{ $m['id'] }})" class="inline-flex items-center gap-1"><x-icon name="film-strip" class="size-3.5" /> Movie night</span>
                                             <span wire:loading wire:target="startNight({{ $m['id'] }})" class="loading loading-spinner loading-xs"></span>
                                         </button>
                                     @endif

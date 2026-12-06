@@ -38,7 +38,7 @@ class MovieNightStatsController extends Controller
             'funnel' => $funnel,
             'kpis' => [
                 ['label' => 'Match rate', 'value' => $this->pct($matchedRooms->count(), $startedRooms->count()), 'hint' => 'Started rooms that ended in a match'],
-                ['label' => 'Invite → join', 'value' => $this->pct($by('joined')->count(), $by('invite_opened')->count()), 'hint' => 'Invite links opened that turned into a join'],
+                ['label' => 'Invite to join', 'value' => $this->pct($by('joined')->count(), $by('invite_opened')->count()), 'hint' => 'Invite links opened that turned into a join'],
                 ['label' => 'Avg. people per group', 'value' => $groupStarts->isEmpty() ? 'n/a' : number_format($groupStarts->avg(fn ($e) => $e->meta['participants']), 1), 'hint' => 'Rooms started with 2+ people'],
                 ['label' => 'Median time to match', 'value' => $this->duration($this->median($seconds)), 'hint' => 'From start to the match'],
             ],

@@ -36,7 +36,7 @@
                         <x-avatar :user="$friend" size="sm" />
                         <span class="min-w-0 flex-1 truncate text-sm text-gray-200">{{ $friend->name }}</span>
                         @if (in_array($friend->id, $invited, true))
-                            <span class="text-xs font-semibold text-brand-300">Invited ✓</span>
+                            <span class="inline-flex items-center gap-1 text-xs font-semibold text-brand-300"><x-icon name="check" class="size-3.5" /> Invited</span>
                         @else
                             <button type="button" wire:click="inviteFriend('{{ $friend->id }}')" class="btn-glass !px-3 !py-1 text-xs">Invite</button>
                         @endif

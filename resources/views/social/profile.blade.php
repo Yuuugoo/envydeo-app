@@ -34,7 +34,7 @@
                 <h1 class="flex flex-wrap items-center gap-2 text-3xl font-extrabold tracking-tight text-white md:text-4xl">
                     {{ $owner->name }}
                     @if ($owner->is_private)
-                        <span class="rounded-full bg-white/10 px-2 py-0.5 text-xs font-semibold text-gray-300" title="Private account">🔒 Private</span>
+                        <span class="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-xs font-semibold text-gray-300" title="Private account"><x-icon name="lock-closed" class="size-3.5" /> Private</span>
                     @endif
                 </h1>
                 <p class="mt-1 flex flex-wrap items-center gap-2 text-sm text-gray-400">
@@ -68,7 +68,7 @@
             <div class="flex shrink-0 flex-wrap items-center gap-2">
                 @if ($relation['self'])
                     <button type="button" x-data @click="$dispatch('open-check-in')" class="btn-brand !px-5 !py-2 text-sm">
-                        <x-icon name="sparkles" class="size-4" /> Check in
+                        <x-icon name="plus-square" class="size-4" /> Check in
                     </button>
                 @endif
                 <livewire:social.follow-button :user="$owner" :key="'follow-' . $owner->id" />
@@ -114,10 +114,10 @@
                                     <a href="{{ $entry->titleUrl() }}" class="group relative block overflow-hidden rounded-xl ring-1 ring-white/10 transition hover:ring-brand-400/60" title="{{ $entry->movie['title'] ?? '' }}">
                                         <img src="https://image.tmdb.org/t/p/w342{{ $entry->movie['poster_path'] ?? '' }}" alt="{{ $entry->movie['title'] ?? '' }}" loading="lazy" class="aspect-[2/3] w-full object-cover transition duration-500 group-hover:scale-105">
                                         @if ($entry->verdict)
-                                            <span class="absolute left-1.5 top-1.5 grid size-8 place-items-center rounded-full bg-ink-950/80 text-lg ring-1 ring-white/15 backdrop-blur" title="{{ $entry->verdictLabel() }}">{{ $entry->verdictEmoji() }}</span>
+                                            <span class="absolute left-1.5 top-1.5 grid size-8 place-items-center rounded-full bg-ink-950/80 text-lg ring-1 ring-white/15 backdrop-blur" title="{{ $entry->verdictLabel() }}"><x-emoji :name="$entry->verdictEmoji()" class="size-5" /></span>
                                         @endif
                                         @if ($entry->best_with_friends)
-                                            <span class="absolute right-1.5 top-1.5 grid size-8 place-items-center rounded-full bg-ink-950/80 text-base ring-1 ring-white/15 backdrop-blur" title="Best with friends">🍿</span>
+                                            <span class="absolute right-1.5 top-1.5 grid size-8 place-items-center rounded-full bg-ink-950/80 text-base ring-1 ring-white/15 backdrop-blur" title="Best with friends"><x-emoji name="popcorn" class="size-5" /></span>
                                         @endif
                                         @if ($entry->review)
                                             <span class="absolute inset-x-0 bottom-0 line-clamp-2 bg-gradient-to-t from-black/90 to-transparent px-2 pb-2 pt-6 text-[11px] leading-snug text-white {{ $entry->has_spoilers ? 'blur-[3px]' : '' }}">“{{ $entry->review }}”</span>
@@ -163,7 +163,7 @@
                                 @endforeach
                             </ul>
                         @else
-                            <x-empty-state icon="sparkles" title="Nothing here yet" message="Check-ins posted with “Keep it” stay here after their 24 hours. “Just tonight” ones disappear." />
+                            <x-empty-state icon="photo" title="Nothing here yet" message="Check-ins posted with “Keep it” stay here after their 24 hours. “Just tonight” ones disappear." />
                         @endif
                     </section>
                 @endif

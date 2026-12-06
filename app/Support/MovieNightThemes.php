@@ -37,7 +37,7 @@ class MovieNightThemes
         'spooky' => [
             'name' => 'Spooky Night',
             'tagline' => 'Horror and thrillers to watch with the lights off',
-            'icon' => 'sparkles',
+            'icon' => 'moon',
             'accent' => 'from-orange-600/30',
             'params' => ['with_genres' => '27', 'vote_average.gte' => 6.0],
         ],
@@ -51,7 +51,7 @@ class MovieNightThemes
         'mind-benders' => [
             'name' => 'Mind-Benders',
             'tagline' => 'Twisty sci-fi, mysteries and thrillers',
-            'icon' => 'sparkles',
+            'icon' => 'bolt',
             'accent' => 'from-violet-500/30',
             'params' => ['with_genres' => '878|9648|53', 'vote_average.gte' => 7.0, 'vote_count.gte' => 1000],
         ],

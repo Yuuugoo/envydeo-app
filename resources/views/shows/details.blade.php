@@ -91,7 +91,7 @@
                     <livewire:social.log-title :tmdb-id="$tvShow['id']" type="tv" />
                     @auth
                         <button type="button" @click="$dispatch('open-check-in', { tmdbId: {{ $tvShow['id'] }}, type: 'tv' })" class="btn-glass">
-                            <x-icon name="sparkles" class="size-5" /> Watching tonight
+                            <x-icon name="plus-square" class="size-5" /> Watching tonight
                         </button>
                     @endauth
                     <x-watch-along-button :tmdb-id="$tvShow['id']" type="tv" :seasons="$tvShow['number_of_seasons'] ?? 1" />

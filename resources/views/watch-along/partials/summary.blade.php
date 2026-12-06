@@ -19,7 +19,7 @@
         @if ($summary['counts'])
             <p class="mt-4 flex flex-wrap gap-2">
                 @foreach ($summary['counts'] as $kind => $n)
-                    <span class="rounded-full bg-white/10 px-3 py-1 text-sm font-bold text-white ring-1 ring-white/10">{{ $kinds[$kind][0] ?? '' }} {{ $n }}</span>
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-sm font-bold text-white ring-1 ring-white/10"><x-emoji :name="$kinds[$kind][0] ?? 'speech'" class="size-5" /> {{ $n }}</span>
                 @endforeach
             </p>
         @endif
@@ -34,7 +34,7 @@
                     @foreach ($summary['bars'] as $bar)
                         <span class="min-w-0 flex-1 rounded-t-sm {{ $bar['count'] ? ($barColor[$bar['kind']] ?? 'bg-brand-400') : 'bg-white/5' }}"
                               style="height: {{ $bar['count'] ? max(8, 100 * $bar['count'] / $summary['max']) : 3 }}%"
-                              title="{{ \App\Models\WatchParty::formatTime($bar['start']) }}{{ $bar['count'] ? ' · ' . $bar['count'] . ' ' . ($kinds[$bar['kind']][0] ?? '') : '' }}"></span>
+                              title="{{ \App\Models\WatchParty::formatTime($bar['start']) }}{{ $bar['count'] ? ' · ' . $bar['count'] . ' ' . ($kinds[$bar['kind']][1] ?? 'reactions') : '' }}"></span>
                     @endforeach
                 </div>
                 <div class="mt-2 flex justify-between font-mono text-[11px] text-gray-500">
@@ -47,7 +47,7 @@
                     @foreach ($summary['moments'] as $i => $moment)
                         <li class="rounded-2xl bg-ink-900/70 p-4 ring-1 ring-white/5">
                             <p class="text-xs font-bold uppercase tracking-wider text-gray-500">{{ ['Biggest moment', 'Runner-up', 'Also'][$i] }}</p>
-                            <p class="mt-2 text-3xl">{{ $moment['emoji'] }}</p>
+                            <x-emoji :name="$moment['emoji']" class="mt-2 size-9" />
                             <p class="mt-1 font-bold text-white">at {{ \App\Models\WatchParty::formatTime($moment['start']) }}</p>
                             <p class="text-sm text-gray-400">{{ implode(', ', array_slice($moment['names'], 0, 3)) }} {{ $moment['word'] }}</p>
                         </li>
@@ -55,7 +55,7 @@
                 </ol>
             @endif
         @else
-            <p class="mt-4 text-sm text-gray-400">Nobody reacted this time. Next time, tap the emoji as you watch!</p>
+            <p class="mt-4 text-sm text-gray-400">Nobody reacted this time. Next time, tap a reaction as you watch!</p>
         @endif
     </section>
 
@@ -72,7 +72,7 @@
                 @foreach ($summary['replay'] as $r)
                     <li class="flex items-center gap-2 text-sm">
                         <span class="w-14 shrink-0 text-right font-mono text-[11px] text-gray-500">{{ \App\Models\WatchParty::formatTime($r->position_s) }}</span>
-                        <span class="text-lg leading-none">{{ $r->kind === 'text' ? '💬' : $r->emoji() }}</span>
+                        <x-emoji :name="$r->kind === 'text' ? 'speech' : $r->emoji()" class="size-5" />
                         <span class="min-w-0 text-gray-300"><strong class="text-white">{{ explode(' ', $r->member?->name ?? '')[0] }}{{ $r->body ? ':' : '' }}</strong> {{ $r->body }}</span>
                     </li>
                 @endforeach

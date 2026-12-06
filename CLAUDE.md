@@ -107,7 +107,8 @@ public/img/logo/                     Envydeo logos; public/build = Vite output (
 - **Signed-in users without a username** are sent to `/welcome` ("Set up your profile") instead. `App\Support\AfterLogin::redirect()` does this right after email login, registration and Google/GitHub sign-in, passing the page they were heading to as `?next=`; Home (`/`) redirects there too.
 - **Visitors** get `index.blade.php`, the social landing page:
   - Hero: "What your friends loved. What to watch next." with a **labelled sample feed**. The people are fictional; the posters are real trending titles from `/trending/movie/week`, cached 6h (`home:sample-posters`). Keep the "Example" / "Sample feed" labels; never present it as real activity.
-  - A compact "How it works" trio, a "Made for the group chat" trio (verdicts, Tonight, watchlist overlap), the popular poster row, then a secondary "Watching together?" band for Movie Night / Watch Along.
+  - The hero has a faded, masked wall of the same trending posters behind it. Keep copy short: new visitors found the old page overwhelming (Dec 2026).
+  - Then one "Made for the group chat" trio (verdicts, Tonight, watchlist overlap; one line each), the popular poster row, a compact two-link band for Movie Night / Watch Along, and a short final CTA. The separate "How it works" trio was removed.
   - Moods and the playable demo deck live on `/movie-night`; don't put them back on Home. The old "Most matched this week" row was removed in Dec 2026.
 - **Signed-in users with a username** get `home/tonight.blade.php`. **Home and the friends feed are one page:** the Livewire `social.feed` (`App\Livewire\Social\Feed`) renders, in order:
   - A "What are you watching tonight, {name}?" post bar, which opens the check-in sheet. There's no greeting or Movie Night buttons; the Movie Night tab covers those.
@@ -147,11 +148,11 @@ Friends swipe the same deck of movies, each on their own device. The first movie
 - **"Decide for me":** `POST /movie-night/quick` with an optional `theme`. It makes a solo room that is already voting, and the first like is "Tonight's pick".
   - Solo rooms are throwaway. Starting a new one closes the same user's older rooms that still have only them in them.
   - The Tonight home's "Your rooms" never lists solo rooms. It lists only rooms with 2 or more people, plus your fresh lobbies (under 12h old).
-- **Themes:** `App\Support\MovieNightThemes` holds whitelisted TMDB discover presets. Only these keys are accepted.
+- **Themes:** `App\Support\MovieNightThemes` holds whitelisted TMDB discover presets. Only these keys are accepted. They appear only as optional chips in the create-room form; the "Themed decks" grid on `/movie-night` was removed in Dec 2026 to keep the page simple.
 - **Watchlist Showdown:** `source=watchlist`. When the host starts, the deck is rebuilt from the watchlists of every signed-in participant (movies only), with titles saved by more people first.
 - **Identity:** logged-in users are recognised by account across devices (`MatchRoom::participantFor`). A leftover session token is never honoured for a different account.
 - **Removed:** the couples-only "Us" rooms (permanent two-person rooms) were removed in Nov 2026 at the owner's request. The `is_persistent` column was dropped. Don't bring them back.
-- **Sharing images:** `App\Services\MovieNightCards` draws them with GD and the bundled Figtree TTF in `resources/fonts`. The font is a Latin subset, so the images contain no ★ or emoji. Images are cached in `storage/app/private/movie-night-cards`.
+- **Sharing images:** `App\Services\MovieNightCards` draws them with GD and the bundled Figtree TTF in `resources/fonts`. The font is a Latin subset, so the images contain no special glyphs or emoji. Images are cached in `storage/app/private/movie-night-cards`.
   - `/{code}/preview.png`: 1200×630 Open Graph invite or match image. `show.blade.php` pushes the `og:` meta tags.
   - `/{code}/card.png`: 1080×1350 story card.
   - Do not call `imageantialias()`: GD then ignores alpha and gradients turn into solid bands.
@@ -197,11 +198,11 @@ Friends each open the same title on **their own** streaming service. Envydeo run
     - The owner can switch it while it's live, from the card's ⋯ menu (`toggleKeep`).
   - Check-ins are **friends-only**. Photos are re-encoded by `App\Services\CheckInPhotos` with GD, which strips EXIF/GPS and caps them at 1440px.
   - Photos are stored on the private `local` disk and served only through `/check-ins/{id}/photo` to friends or moderators.
-  - Reactions come from `CheckInReaction::REACTIONS`. "I'm in" (🙋) also adds the movie to the reactor's watchlist.
+  - Reactions come from `CheckInReaction::REACTIONS`, which maps each key to a colour emoji key (`App\Support\Emoji`), a label and a notification verb. "I'm in" also adds the movie to the reactor's watchlist.
   - The composer is the global Livewire `social.check-in-composer`. Open it by dispatching `open-check-in`.
-- **Verdicts (not star ratings):** each `DiaryEntry` has a `verdict` from `DiaryEntry::VERDICTS` (loved 😍 / good 👍 / meh 😐 / skip 👎), an optional `best_with_friends` tag (🍿), a short "take" (the `review` column), a spoiler flag and a watched date.
+- **Verdicts (not star ratings):** each `DiaryEntry` has a `verdict` from `DiaryEntry::VERDICTS` (loved / good / meh / skip, each with a colour emoji), an optional `best_with_friends` tag, a short "take" (the `review` column), a spoiler flag and a watched date.
   - The UI says "I watched this". `<x-verdict>` renders the pill, and `watchedWhen()` gives "tonight", "last night" or "on Monday".
-  - `ReviewLike` is shown as "🤝 Same" (agree).
+  - `ReviewLike` is shown as "Same" with the handshake emoji (agree).
   - Title pages show "% recommend" (loved + good) with a breakdown bar and friends' verdicts.
   - The 2026_11_24_120000 migration converted the old 1–10 ratings to verdicts.
   - Profiles show Watched / Loved / Movie Night matches, an "Always down to watch" list of 4 picks (`top_films`), and a poster grid with verdict badges.
@@ -228,7 +229,10 @@ Friends each open the same title on **their own** streaming service. Envydeo run
 - **Alpine:** it comes from Livewire 3. `resources/js/app.js` only registers `Alpine.data(...)` components on `alpine:init`. Never import or start a second Alpine.
 - **Blade components:**
   - `<x-logo>`: SVG eye/play mark plus the "envy**deo**" wordmark. `public/favicon.svg` uses the same mark.
-  - `<x-icon name="…">`: inline Heroicons; names ending in `-solid` are filled.
+  - `<x-icon name="…">`: inline Heroicons (`App\Support\Icons`); names ending in `-solid` are filled. Use them for UI glyphs (arrows, play/pause, lock, bookmark).
+  - `<x-emoji name="…">`: full-colour Fluent Emoji Flat artwork (MIT, `App\Support\Emoji`) for **reactions, verdicts, "Best with friends" and "Same"**. Don't use Heroicons for these; they have no colour. Don't type raw emoji characters in views either.
+  - `layouts/partials/icon-sprite` (in `layouts/main`) exposes both as `<symbol>`s for Alpine: `<use href="#i-name">` / `<use href="#e-name">`. Watch Along's floating reactions and feed use `#e-`.
+  - Push/notification text is plain text with no emoji.
   - `<x-poster-row>`: the **endless** swipeable row (`resources/js/components/poster-row.js`). It renders 3 copies and silently re-centres after each scroll, so the arrows and swipes never hit an end. It has `poster` and `backdrop` variants.
   - `<x-media-card>`: grid card for movies, TV, search and watchlist.
   - `<x-pagination>`, `<x-video-modal>` (teleported iframe modal), `<x-empty-state>`.
