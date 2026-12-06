@@ -7,8 +7,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CheckInReaction extends Model
 {
-    /** key => emoji. "in" = "I'm in" (also adds the title to the reactor's watchlist). */
-    public const REACTIONS = ['popcorn' => '🍿', 'laugh' => '😂', 'cry' => '😭', 'scream' => '😱', 'love' => '❤️', 'in' => '🙋'];
+    /** key => [colour emoji (App\Support\Emoji), label, notification verb]. "in" also adds the title to the reactor's watchlist. */
+    public const REACTIONS = [
+        'popcorn' => ['popcorn', 'Popcorn time', 'reacted to'],
+        'laugh' => ['joy', 'Funny', 'laughed at'],
+        'cry' => ['sob', 'Sad', 'cried at'],
+        'scream' => ['scream', 'Scary', 'screamed at'],
+        'love' => ['heart', 'Love it', 'loved'],
+        'in' => ['raised-hand', 'I’m in', 'is in for'],
+    ];
 
     protected $fillable = ['check_in_id', 'user_id', 'reaction'];
 
@@ -24,6 +31,11 @@ class CheckInReaction extends Model
 
     public function emoji(): string
     {
-        return self::REACTIONS[$this->reaction] ?? '👍';
+        return self::REACTIONS[$this->reaction][0] ?? 'thumbs-up';
+    }
+
+    public function label(): string
+    {
+        return self::REACTIONS[$this->reaction][1] ?? 'Reacted';
     }
 }

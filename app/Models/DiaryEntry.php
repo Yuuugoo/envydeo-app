@@ -10,12 +10,12 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 /** A logged watch: an optional Envydeo verdict (loved/good/meh/skip), "best with friends" tag and a short take. */
 class DiaryEntry extends Model
 {
-    /** key => [emoji, label]. Order matters: best first. */
+    /** key => [colour emoji (App\Support\Emoji), label]. Order matters: best first. */
     public const VERDICTS = [
-        'loved' => ['😍', 'Loved it'],
-        'good' => ['👍', 'Good'],
-        'meh' => ['😐', 'Meh'],
-        'skip' => ['👎', 'Skip it'],
+        'loved' => ['heart-eyes', 'Loved it'],
+        'good' => ['thumbs-up', 'Good'],
+        'meh' => ['neutral', 'Meh'],
+        'skip' => ['thumbs-down', 'Skip it'],
     ];
 
     /** Verdicts that count as "recommend" on title pages. */

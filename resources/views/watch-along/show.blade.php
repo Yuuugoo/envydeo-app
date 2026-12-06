@@ -30,7 +30,7 @@
                 <a href="{{ $party->titleUrl() }}" class="shrink-0"><img src="{{ $poster }}" alt="" class="w-16 rounded-xl shadow-xl ring-1 ring-white/10 sm:w-20"></a>
             @endif
             <div class="min-w-0">
-                <p class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-brand-300">🎬 Watch Along</p>
+                <p class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-brand-300"><x-icon name="play-solid" class="size-4" /> Watch Along</p>
                 <h1 class="mt-1 text-2xl font-black leading-tight tracking-tight text-white sm:text-4xl">{{ $party->title() }}</h1>
                 <p class="mt-1 text-sm text-gray-400">
                     Hosted by {{ $host?->name ?? 'someone' }} · {{ \App\Models\WatchParty::formatTime($party->runtime_seconds) }} long
@@ -98,7 +98,7 @@
                             <div class="mt-6">
                                 <template x-if="isHost">
                                     <button type="button" @click="control('start')" :disabled="busy" class="btn-brand w-full !py-3 text-base sm:w-auto">
-                                        ▶ Start the countdown
+                                        <span class="inline-flex items-center gap-2"><x-icon name="play-solid" class="size-4" /> Start the countdown</span>
                                     </button>
                                 </template>
                                 <template x-if="!isHost">
@@ -136,7 +136,7 @@
                                 <div class="mx-auto mt-3 w-fit rounded-2xl bg-white p-2.5 [&_svg]:size-32" aria-hidden="true">{!! $qrSvg !!}</div>
                             @endif
                             <button type="button" class="btn-glass mt-4 w-full !py-2 text-sm"
-                                    @click="navigator.share ? navigator.share({ title: 'Watch Along on Envydeo', text: @js('Watch ' . $party->title() . ' with me 🎬'), url: @js(route('watch-along.show', $party->code)) }).catch(() => {}) : navigator.clipboard.writeText(@js(route('watch-along.show', $party->code))).then(() => copied = true)">
+                                    @click="navigator.share ? navigator.share({ title: 'Watch Along on Envydeo', text: @js('Watch ' . $party->title() . ' with me'), url: @js(route('watch-along.show', $party->code)) }).catch(() => {}) : navigator.clipboard.writeText(@js(route('watch-along.show', $party->code))).then(() => copied = true)">
                                 <span x-text="copied ? 'Link copied!' : 'Share the link'"></span>
                             </button>
                         </div>
@@ -174,9 +174,12 @@
                         </template>
                         <template x-if="countdown === null">
                             <div>
-                                <p class="text-xs font-bold uppercase tracking-[0.2em]"
-                                   :class="pressPlay ? 'text-brand-300 animate-pulse' : (status === 'paused' ? 'text-amber-300' : 'text-gray-400')"
-                                   x-text="pressPlay ? '▶ Press play now!' : (status === 'paused' ? '⏸ Paused: pause yours too' : 'You should be at')"></p>
+                                <p class="flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-[0.2em]"
+                                   :class="pressPlay ? 'text-brand-300 animate-pulse' : (status === 'paused' ? 'text-amber-300' : 'text-gray-400')">
+                                    <span x-show="pressPlay" class="inline-flex items-center gap-1.5"><x-icon name="play-solid" class="size-3.5" /> Press play now!</span>
+                                    <span x-show="!pressPlay && status === 'paused'" x-cloak class="inline-flex items-center gap-1.5"><x-icon name="pause" class="size-3.5" /> Paused: pause yours too</span>
+                                    <span x-show="!pressPlay && status !== 'paused'">You should be at</span>
+                                </p>
                                 <p class="mt-1 font-mono text-6xl font-black tabular-nums text-white sm:text-7xl" x-text="clock"></p>
                                 <div class="mx-auto mt-4 h-1.5 max-w-sm overflow-hidden rounded-full bg-white/10">
                                     <div class="h-full rounded-full bg-gradient-to-r from-brand-400 to-sky-400" :style="`width: ${progress}%`"></div>
@@ -189,7 +192,7 @@
                         <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
                             <template x-for="f in floaters" :key="f.id">
                                 <div class="absolute bottom-2 flex flex-col items-center animate-[wa-float_3.2s_ease-out_forwards]" :style="`left: ${f.x}%`">
-                                    <span class="text-4xl" x-text="f.emoji"></span>
+                                    <svg class="size-10 drop-shadow-lg" aria-hidden="true"><use :href="'#e-' + f.emoji"></use></svg>
                                     <span class="mt-0.5 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white" x-text="f.body ? `${f.name}: ${f.body}` : f.name"></span>
                                 </div>
                             </template>
@@ -198,9 +201,9 @@
 
                     {{-- Reactions --}}
                     <div class="mt-4 grid grid-cols-6 gap-2">
-                        @foreach ($kinds as $key => [$emoji, $word])
-                            <button type="button" @click="react(@js($key), @js($emoji))" aria-label="React {{ $emoji }}"
-                                    class="grid aspect-square place-items-center rounded-2xl bg-ink-900/80 text-3xl ring-1 ring-white/10 transition active:scale-90 hover:bg-white/10">{{ $emoji }}</button>
+                        @foreach ($kinds as $key => [$emoji, $word, $label])
+                            <button type="button" @click="react(@js($key), @js($emoji))" aria-label="React: {{ $label }}" title="{{ $label }}"
+                                    class="grid aspect-square place-items-center rounded-2xl bg-ink-900/80 ring-1 ring-white/10 transition active:scale-90 hover:bg-white/10"><x-emoji :name="$emoji" class="size-8" /></button>
                         @endforeach
                     </div>
                     <form @submit.prevent="say()" class="mt-3 flex gap-2">
@@ -211,8 +214,8 @@
 
                     {{-- Controls --}}
                     <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
-                        <button type="button" x-show="status === 'playing'" @click="control('pause')" :disabled="busy || countdown !== null" class="btn-glass !py-2 text-sm">⏸ Pause for everyone</button>
-                        <button type="button" x-show="status === 'paused'" @click="control('resume')" :disabled="busy" class="btn-brand !py-2 text-sm">▶ Resume for everyone</button>
+                        <button type="button" x-show="status === 'playing'" @click="control('pause')" :disabled="busy || countdown !== null" class="btn-glass !py-2 text-sm"><span class="inline-flex items-center gap-1.5"><x-icon name="pause" class="size-4" /> Pause for everyone</span></button>
+                        <button type="button" x-show="status === 'paused'" @click="control('resume')" :disabled="busy" class="btn-brand !py-2 text-sm"><span class="inline-flex items-center gap-1.5"><x-icon name="play-solid" class="size-4" /> Resume for everyone</span></button>
                         <template x-if="isHost">
                             <span class="flex flex-wrap items-center justify-center gap-2">
                                 <button type="button" @click="control('shift', -30)" :disabled="busy" class="btn-glass !px-3 !py-2 text-xs">−30s</button>
@@ -233,7 +236,7 @@
                         <template x-for="r in feed" :key="r.id">
                             <li class="flex items-center gap-2 text-sm">
                                 <span class="w-14 shrink-0 text-right font-mono text-[11px] text-gray-500" x-text="format(r.pos)"></span>
-                                <span class="text-lg leading-none" x-text="r.kind === 'text' ? '💬' : r.emoji"></span>
+                                <svg class="size-5 shrink-0" aria-hidden="true"><use :href="'#e-' + (r.kind === 'text' ? 'speech' : r.emoji)"></use></svg>
                                 <span class="min-w-0 truncate text-gray-300"><strong class="text-white" x-text="(r.mine ? 'You' : r.name.split(' ')[0]) + (r.body ? ':' : '')"></strong> <span x-text="r.body || ''"></span></span>
                             </li>
                         </template>

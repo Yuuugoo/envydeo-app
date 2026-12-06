@@ -77,7 +77,7 @@
                     <livewire:social.log-title :tmdb-id="$movie['id']" type="movie" />
                     @auth
                         <button type="button" @click="$dispatch('open-check-in', { tmdbId: {{ $movie['id'] }}, type: 'movie' })" class="btn-glass">
-                            <x-icon name="sparkles" class="size-5" /> Watching tonight
+                            <x-icon name="plus-square" class="size-5" /> Watching tonight
                         </button>
                     @endauth
                     <x-watch-along-button :tmdb-id="$movie['id']" type="movie" />

@@ -1,7 +1,7 @@
 @php
     $navLinks = [
         ['label' => 'Home', 'icon' => 'home', 'href' => route('movie.index'), 'active' => request()->routeIs('movie.index', 'feed')],
-        ['label' => 'Movie Night', 'icon' => 'sparkles', 'href' => route('movie-night.index'), 'active' => request()->routeIs('movie-night.*')],
+        ['label' => 'Movie Night', 'icon' => 'film-strip', 'href' => route('movie-night.index'), 'active' => request()->routeIs('movie-night.*')],
         ['label' => 'Movies', 'icon' => 'film', 'href' => route('movie.list'), 'active' => request()->routeIs('movie.list', 'movie.show')],
         ['label' => 'TV Shows', 'icon' => 'tv', 'href' => route('show.list'), 'active' => request()->routeIs('show.*')],
         ['label' => 'Reviews', 'icon' => 'star-solid', 'href' => route('reviews.index'), 'active' => request()->routeIs('reviews.*')],

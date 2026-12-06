@@ -1,6 +1,6 @@
 <div>
     <button type="button" wire:click="toggle" class="flex items-center gap-1.5 py-1 text-xs font-semibold text-gray-400 transition hover:text-white" aria-expanded="{{ $open ? 'true' : 'false' }}">
-        💬
+        <x-icon name="chat" class="size-4" />
         @if ($count)
             {{ $count }} {{ \Illuminate\Support\Str::plural('comment', $count) }}{{ $open ? '' : ' · view' }}
         @else

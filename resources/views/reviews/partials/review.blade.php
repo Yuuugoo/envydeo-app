@@ -17,7 +17,7 @@
         <span class="min-w-0 truncate font-semibold text-gray-200">{{ $review['author'] }}</span>
         <span class="flex shrink-0 items-center gap-2 text-xs text-gray-500">
             @if ($review['rating'])
-                <span class="font-bold text-amber-300">★ {{ rtrim(rtrim(number_format($review['rating'], 1), '0'), '.') }}/10</span>
+                <span class="inline-flex items-center gap-1 font-bold text-amber-300"><x-icon name="star-solid" class="size-3.5" /> {{ rtrim(rtrim(number_format($review['rating'], 1), '0'), '.') }}/10</span>
             @endif
             @if ($review['date']) <span>{{ $review['date']->diffForHumans() }}</span> @endif
         </span>
@@ -28,7 +28,7 @@
             <button type="button" @click="more = !more" class="font-semibold text-brand-300" x-text="more ? 'Show less' : 'Read more'"></button>
         @endif
         @if ($review['url'])
-            <a href="{{ $review['url'] }}" target="_blank" rel="noopener" class="ml-auto font-semibold text-gray-500 hover:text-white">TMDB ↗</a>
+            <a href="{{ $review['url'] }}" target="_blank" rel="noopener" class="ml-auto inline-flex items-center gap-1 font-semibold text-gray-500 hover:text-white">TMDB <x-icon name="arrow-up-right" class="size-3.5" /></a>
         @endif
     </div>
 </article>

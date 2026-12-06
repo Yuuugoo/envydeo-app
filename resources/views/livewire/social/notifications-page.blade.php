@@ -25,7 +25,7 @@
                 @forelse ($notifications as $n)
                     @include('livewire.social.partials.notification-row', ['n' => $n])
                 @empty
-                    <x-empty-state icon="sparkles" title="Nothing yet" message="Follows, reactions, likes and movie night invites show up here." />
+                    <x-empty-state icon="bell" title="Nothing yet" message="Follows, reactions, likes and movie night invites show up here." />
                 @endforelse
             </div>
             <div class="mt-4">{{ $notifications->links() }}</div>
@@ -43,20 +43,20 @@
         </template>
         <template x-if="supported && needsInstall">
             <div class="rounded-xl bg-sky-500/10 p-3 text-xs text-sky-200 ring-1 ring-sky-400/20">
-                On iPhone, first install Envydeo: <strong>Share → Add to Home Screen</strong>, then open it from your home screen and turn this on.
+                On iPhone, first install Envydeo: <strong class="inline-flex items-center gap-1">Share <x-icon name="arrow-right" class="size-3.5" /> Add to Home Screen</strong>, then open it from your home screen and turn this on.
             </div>
         </template>
         <template x-if="supported && !needsInstall">
             <div>
                 <button type="button" x-show="!subscribed" @click="enable()" :disabled="busy" class="btn-brand w-full">Turn on for this device</button>
-                <button type="button" x-show="subscribed" x-cloak @click="disable()" :disabled="busy" class="btn-glass w-full">✓ On, turn off</button>
+                <button type="button" x-show="subscribed" x-cloak @click="disable()" :disabled="busy" class="btn-glass w-full"><span class="inline-flex items-center gap-1.5"><x-icon name="check" class="size-4" /> On, turn off</span></button>
                 <p x-show="error" x-text="error" class="mt-2 text-xs text-red-300"></p>
             </div>
         </template>
 
         <label class="flex items-start gap-3 border-t border-white/5 pt-4 text-sm text-gray-300" x-data="{ on: @js($notifyCheckins) }">
             <input type="checkbox" x-model="on" @change="$wire.savePreferences(on)" class="checkbox checkbox-sm checkbox-primary mt-0.5">
-            <span>Tell me when friends check in<span class="block text-xs text-gray-500">“Ana is watching Dune 🍿”</span></span>
+            <span>Tell me when friends check in<span class="block text-xs text-gray-500">“Ana is watching Dune”</span></span>
         </label>
     </aside>
 </div>

@@ -15,7 +15,7 @@ class MovieNightController extends Controller
 {
     public function index()
     {
-        return view('movie-night.index', ['themes' => MovieNightThemes::all()]);
+        return view('movie-night.index');
     }
 
     /** "Join with a code" form on the landing page. */
@@ -113,8 +113,8 @@ class MovieNightController extends Controller
 
         return [
             'title' => match (true) {
-                (bool) $movie => "It’s a match: {$movie['title']} 🍿",
-                default => "{$host} invited you to movie night 🍿",
+                (bool) $movie => "It’s a match: {$movie['title']}",
+                default => "{$host} invited you to movie night",
             },
             'description' => $movie
                 ? 'Picked together on Envydeo Movie Night.'

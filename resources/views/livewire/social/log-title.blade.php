@@ -2,7 +2,7 @@
     @if ($latest)
         <button type="button" wire:click="start({{ $latest->id }})" class="btn-glass w-full sm:w-auto" title="Edit your verdict">
             @if ($latest->verdict)
-                <span aria-hidden="true">{{ $latest->verdictEmoji() }}</span> {{ $latest->verdictLabel() }}
+                <x-emoji :name="$latest->verdictEmoji()" class="size-5" /> {{ $latest->verdictLabel() }}
             @else
                 <x-icon name="check" class="size-5" /> Watched
             @endif
@@ -32,7 +32,7 @@
                         @foreach (\App\Models\DiaryEntry::VERDICTS as $key => [$emoji, $label])
                             <button type="button" wire:click="$set('verdict', {{ $verdict === $key ? 'null' : "'$key'" }})" aria-pressed="{{ $verdict === $key ? 'true' : 'false' }}"
                                     class="flex flex-col items-center gap-1 rounded-2xl px-1 py-3 ring-1 transition {{ $verdict === $key ? 'scale-[1.03] bg-brand-600/20 ring-2 ring-brand-400' : 'bg-white/[0.04] ring-white/10 hover:bg-white/[0.08]' }}">
-                                <span class="text-3xl leading-none" aria-hidden="true">{{ $emoji }}</span>
+                                <x-emoji :name="$emoji" class="size-9" />
                                 <span class="text-[11px] font-bold {{ $verdict === $key ? 'text-white' : 'text-gray-300' }}">{{ $label }}</span>
                             </button>
                         @endforeach
@@ -42,7 +42,7 @@
 
                 <label class="mt-4 flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-white/[0.04] px-4 py-3 ring-1 ring-white/10">
                     <span>
-                        <span class="block text-sm font-semibold text-white">🍿 Best with friends</span>
+                        <span class="flex items-center gap-1.5 text-sm font-semibold text-white"><x-emoji name="popcorn" class="size-5" /> Best with friends</span>
                         <span class="block text-xs text-gray-400">A good pick for a group movie night</span>
                     </span>
                     <input type="checkbox" wire:model="bestWithFriends" class="toggle toggle-success toggle-sm">

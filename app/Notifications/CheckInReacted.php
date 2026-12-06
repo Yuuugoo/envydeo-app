@@ -18,8 +18,8 @@ class CheckInReacted extends SocialNotification
         $title = $this->checkIn->movie['title'] ?? 'your check-in';
 
         return $this->reaction === 'in'
-            ? "is in for {$title} 🙋"
-            : 'reacted ' . (CheckInReaction::REACTIONS[$this->reaction] ?? '👍') . " to your {$title} check-in";
+            ? "is in for {$title}"
+            : (CheckInReaction::REACTIONS[$this->reaction][2] ?? 'reacted to') . " your {$title} check-in";
     }
 
     protected function url(): string

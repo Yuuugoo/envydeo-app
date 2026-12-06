@@ -24,7 +24,7 @@
             {{-- Intro --}}
             <div class="lg:pt-6">
                 <span class="inline-flex items-center gap-1.5 rounded-full bg-brand-600/15 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-brand-300 ring-1 ring-brand-400/30">
-                    <x-icon name="sparkles" class="size-4" /> Movie Night Matcher
+                    <x-icon name="film-strip" class="size-4" /> Movie Night Matcher
                 </span>
                 <h1 class="mt-5 text-balance text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">
                     Stop scrolling.<br>
@@ -39,10 +39,10 @@
                     <form method="POST" action="{{ route('movie-night.quick') }}">
                         @csrf
                         <button type="submit" class="btn-brand !px-6 !py-3.5 text-base">
-                            <x-icon name="sparkles" class="size-5" /> Decide for me
+                            <x-icon name="film-strip" class="size-5" /> Decide for me
                         </button>
                     </form>
-                    <span class="text-sm text-gray-400">Swiping alone? Your first ♥ is tonight’s pick.</span>
+                    <span class="inline-flex items-center gap-1 text-sm text-gray-400">Swiping alone? Your first <x-icon name="heart-solid" class="size-4 text-rose-400" /> is tonight’s pick.</span>
                 </div>
 
                 <ol class="mt-10 grid gap-4 sm:grid-cols-3 lg:max-w-2xl">
@@ -85,48 +85,17 @@
             </div>
         </div>
 
-        {{-- Themed decks --}}
-        <section class="mt-20" aria-labelledby="themes-heading">
-            <div class="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                    <h2 id="themes-heading" class="section-title">Themed decks</h2>
-                    <p class="mt-2 text-sm text-gray-400">One tap and you’re swiping. Go solo or bring friends.</p>
-                </div>
-            </div>
-
-            <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                @foreach ($themes as $theme)
-                    <article class="group relative isolate flex flex-col overflow-hidden rounded-3xl bg-ink-900/70 p-5 ring-1 ring-white/5 transition hover:ring-white/15">
-                        <div aria-hidden="true" class="absolute inset-0 -z-10 bg-gradient-to-br {{ $theme['accent'] }} to-transparent opacity-70 transition group-hover:opacity-100"></div>
-                        <span class="grid size-11 place-items-center rounded-2xl bg-black/30 text-white ring-1 ring-white/10">
-                            <x-icon :name="$theme['icon']" class="size-5" />
-                        </span>
-                        <h3 class="mt-4 text-lg font-extrabold text-white">{{ $theme['name'] }}</h3>
-                        <p class="mt-1 flex-1 text-sm text-gray-300">{{ $theme['tagline'] }}</p>
-                        <div class="mt-5 flex gap-2">
-                            <form method="POST" action="{{ route('movie-night.quick') }}" class="flex-1">
-                                @csrf
-                                <input type="hidden" name="theme" value="{{ $theme['key'] }}">
-                                <button type="submit" class="btn-brand w-full !px-3 !py-2 text-sm">Swipe solo</button>
-                            </form>
-                            <a href="{{ route('movie-night.index', ['theme' => $theme['key']]) }}#create" class="btn-glass flex-1 !px-3 !py-2 text-sm">With friends</a>
-                        </div>
-                    </article>
-                @endforeach
-            </div>
-        </section>
-
         {{-- Watch Along + Watchlist showdown --}}
-        <section class="mt-16 grid gap-4 md:grid-cols-2">
+        <section class="mt-20 grid gap-4 md:grid-cols-2">
             <article class="relative isolate overflow-hidden rounded-3xl bg-ink-900/70 p-6 ring-1 ring-white/5 sm:p-8">
                 <div aria-hidden="true" class="absolute -right-10 -top-10 -z-10 size-56 rounded-full bg-sky-500/15 blur-3xl"></div>
-                <p class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.18em] text-sky-300">🎬 Not on the same couch?</p>
+                <p class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.18em] text-sky-300"><x-icon name="play-solid" class="size-4" /> Not on the same couch?</p>
                 <h2 class="mt-3 text-2xl font-extrabold tracking-tight text-white">Watch Along</h2>
                 <p class="mt-2 text-sm leading-relaxed text-gray-300">
                     Matched on a movie but you’re in different places? Everyone presses play at the same moment on their own app,
                     and Envydeo keeps you in sync with live reactions.
                 </p>
-                <p class="mt-6 text-sm text-gray-400">Find it on any movie page, or on your match screen: <strong class="text-white">🎬 Watch along</strong>.</p>
+                <p class="mt-6 flex items-center gap-1.5 text-sm text-gray-400">Find it on any movie page, or on your match screen: <strong class="inline-flex items-center gap-1 text-white"><x-icon name="play-solid" class="size-4" /> Watch along</strong>.</p>
             </article>
 
             <article class="relative isolate overflow-hidden rounded-3xl bg-ink-900/70 p-6 ring-1 ring-white/5 sm:p-8">

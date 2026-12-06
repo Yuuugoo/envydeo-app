@@ -8,7 +8,7 @@
             @if ($verdictTotal)
                 <div class="flex flex-wrap items-end justify-between gap-2">
                     <p class="text-white"><span class="text-3xl font-extrabold">{{ $recommendPct }}%</span> <span class="text-sm font-semibold text-gray-300">on Envydeo recommend it</span></p>
-                    <p class="text-xs text-gray-500">{{ $verdictTotal }} {{ \Illuminate\Support\Str::plural('verdict', $verdictTotal) }}@if ($bestWithFriends) · 🍿 {{ $bestWithFriends }} say best with friends @endif</p>
+                    <p class="flex items-center gap-1 text-xs text-gray-500">{{ $verdictTotal }} {{ \Illuminate\Support\Str::plural('verdict', $verdictTotal) }}@if ($bestWithFriends) <span class="inline-flex items-center gap-1">· <x-emoji name="popcorn" class="size-4" /> {{ $bestWithFriends }} say best with friends</span>@endif</p>
                 </div>
                 @php $barColors = ['loved' => 'bg-rose-400', 'good' => 'bg-brand-400', 'meh' => 'bg-amber-300', 'skip' => 'bg-gray-500']; @endphp
                 <div class="mt-3 flex h-2.5 overflow-hidden rounded-full bg-white/5" aria-hidden="true">
@@ -20,7 +20,7 @@
                 </div>
                 <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-300">
                     @foreach (\App\Models\DiaryEntry::VERDICTS as $key => [$emoji, $label])
-                        <li>{{ $emoji }} {{ $label }} <span class="font-bold text-white">{{ $verdicts[$key] ?? 0 }}</span></li>
+                        <li class="inline-flex items-center gap-1"><x-emoji :name="$emoji" class="size-4" /> {{ $label }} <span class="font-bold text-white">{{ $verdicts[$key] ?? 0 }}</span></li>
                     @endforeach
                 </ul>
             @else
@@ -32,7 +32,7 @@
                     <span class="font-semibold text-white">Friends:</span>
                     @foreach ($friendVerdicts->take(6) as $fv)
                         <a href="{{ $fv->user->profileUrl() }}" class="flex items-center gap-1.5 rounded-full bg-white/5 py-0.5 pl-0.5 pr-2.5 ring-1 ring-white/10 hover:bg-white/10" title="{{ $fv->user->name }}: {{ $fv->verdictLabel() }}">
-                            <x-avatar :user="$fv->user" size="xs" /> <span aria-hidden="true">{{ $fv->verdictEmoji() }}</span><span class="sr-only">{{ $fv->user->name }}: {{ $fv->verdictLabel() }}</span>
+                            <x-avatar :user="$fv->user" size="xs" /> <x-emoji :name="$fv->verdictEmoji()" class="size-5" /><span class="sr-only">{{ $fv->user->name }}: {{ $fv->verdictLabel() }}</span>
                         </a>
                     @endforeach
                 </div>
@@ -51,7 +51,7 @@
             @endphp
             <div class="mt-3 rounded-2xl bg-white/[0.03] p-4 ring-1 ring-white/5">
                 <div class="flex flex-wrap items-baseline justify-between gap-2">
-                    <p class="text-sm font-bold text-white">🎬 Envydeo moments</p>
+                    <p class="flex items-center gap-1.5 text-sm font-bold text-white"><x-icon name="play-solid" class="size-4" /> Envydeo moments</p>
                     <p class="text-xs text-gray-500">{{ number_format($moments['total']) }} reactions from Watch Alongs</p>
                 </div>
                 <div class="mt-3 flex h-14 items-end gap-px" aria-hidden="true">
@@ -66,7 +66,7 @@
                 </div>
                 <ul class="mt-3 flex flex-wrap gap-2 text-xs text-gray-300">
                     @foreach ($moments['peaks'] as $peak)
-                        <li class="rounded-full bg-white/5 px-3 py-1 ring-1 ring-white/10">{{ $kinds[$peak['kind']][0] ?? '' }} {{ \App\Models\WatchPartyReaction::PEAKS[$peak['kind']] ?? 'Big moment' }}: <strong class="text-white">{{ \App\Models\WatchParty::formatTime($peak['minute'] * 60) }}</strong></li>
+                        <li class="inline-flex items-center gap-1 rounded-full bg-white/5 px-3 py-1 ring-1 ring-white/10"><x-emoji :name="$kinds[$peak['kind']][0] ?? 'speech'" class="size-4" /> {{ \App\Models\WatchPartyReaction::PEAKS[$peak['kind']] ?? 'Big moment' }}: <strong class="text-white">{{ \App\Models\WatchParty::formatTime($peak['minute'] * 60) }}</strong></li>
                     @endforeach
                 </ul>
             </div>
@@ -91,7 +91,7 @@
         <p class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-gray-500">
             <span>See it on:</span>
             @foreach ($links as $label => $href)
-                <a href="{{ $href }}" target="_blank" rel="noopener" class="rounded-full bg-white/5 px-3 py-1 font-semibold text-gray-200 ring-1 ring-white/10 hover:bg-white/10">{{ $label }} ↗</a>
+                <a href="{{ $href }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 rounded-full bg-white/5 px-3 py-1 font-semibold text-gray-200 ring-1 ring-white/10 hover:bg-white/10">{{ $label }} <x-icon name="arrow-up-right" class="size-3.5" /></a>
             @endforeach
             @if (!$scoresEnabled)
                 <span class="basis-full text-[11px] text-gray-600">IMDb / Rotten Tomatoes / Metacritic scores appear once an OMDb key is configured.</span>
@@ -113,7 +113,7 @@
             </p>
             @if ($type === 'movie')
                 <button type="button" wire:click="startMovieNight" class="btn-brand shrink-0" wire:loading.attr="disabled">
-                    <x-icon name="sparkles" class="size-5" /> Start a movie night with them
+                    <x-icon name="film-strip" class="size-5" /> Start a movie night with them
                 </button>
             @endif
             @error('movieNight') <p class="basis-full text-sm text-red-300">{{ $message }}</p> @enderror
@@ -159,7 +159,7 @@
                         <div class="mt-2 flex gap-4 text-xs">
                             <button type="button" @click="more = !more" class="font-semibold text-brand-300" x-text="more ? 'Show less' : 'Read more'"></button>
                             @if (!empty($review['url']))
-                                <a href="{{ $review['url'] }}" target="_blank" rel="noopener" class="text-gray-500 hover:text-white">on TMDB ↗</a>
+                                <a href="{{ $review['url'] }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-gray-500 hover:text-white">on TMDB <x-icon name="arrow-up-right" class="size-3.5" /></a>
                             @endif
                         </div>
                     </article>

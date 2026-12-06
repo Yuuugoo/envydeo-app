@@ -34,7 +34,7 @@
                     <x-icon name="search" class="size-5 text-gray-400" /> Find people
                 </a>
                 <a href="{{ route('notifications.index') }}" role="menuitem" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-gray-200 transition hover:bg-white/5 hover:text-white">
-                    <x-icon name="sparkles" class="size-5 text-gray-400" /> Notifications
+                    <x-icon name="bell" class="size-5 text-gray-400" /> Notifications
                 </a>
             @else
                 <a href="{{ route('welcome') }}" role="menuitem" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-brand-300 transition hover:bg-white/5">

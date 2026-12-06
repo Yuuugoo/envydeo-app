@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="shell page-top max-w-2xl pb-8">
-    <a href="{{ route('profile.show', $owner->username) }}" class="text-sm font-semibold text-gray-400 hover:text-white">← {{ $owner->name }}</a>
+    <a href="{{ route('profile.show', $owner->username) }}" class="inline-flex items-center gap-1 text-sm font-semibold text-gray-400 hover:text-white"><x-icon name="arrow-left" class="size-3.5" /> {{ $owner->name }}</a>
     <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-white">{{ ucfirst($list) }}</h1>
 
     <nav class="mt-6 flex gap-1 border-b border-white/10">

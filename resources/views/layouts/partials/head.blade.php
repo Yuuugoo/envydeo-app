@@ -6,7 +6,7 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="theme-color" content="#0a0e15">
 <meta name="description" content="Envydeo: follow friends, see what they loved, keep a record of what you watch, and decide what to watch together.">
-<title>{{ $pageTitle ? $pageTitle . ' · Envydeo' : 'Envydeo: movie recommendations from friends' }}</title>
+<title>{{ $pageTitle ? 'Envydeo - ' . $pageTitle : 'Envydeo' }}</title>
 <meta property="og:site_name" content="Envydeo">
 @stack('meta')
 

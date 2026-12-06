@@ -60,7 +60,7 @@
     <p class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
         <span>Availability data by JustWatch.</span>
         @if (!empty($data['link']))
-            <a href="{{ $data['link'] }}" target="_blank" rel="noopener" class="font-semibold text-brand-300 hover:text-brand-200">See all options →</a>
+            <a href="{{ $data['link'] }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 font-semibold text-brand-300 hover:text-brand-200">See all options <x-icon name="arrow-right" class="size-3.5" /></a>
         @endif
     </p>
 </section>

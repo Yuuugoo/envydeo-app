@@ -9,7 +9,7 @@
         $theme['name'] ?? null,
         ...collect($filters['genres'] ?? [])->map(fn ($id) => $genres[$id] ?? null)->all(),
         !empty($filters['max_runtime']) ? (\App\Services\MovieNightDealer::RUNTIMES[$filters['max_runtime']] ?? null) : null,
-        !empty($filters['min_rating']) ? '★ ' . (int) $filters['min_rating'] . '+' : null,
+        !empty($filters['min_rating']) ? 'Rated ' . (int) $filters['min_rating'] . '+' : null,
         !empty($filters['providers']) ? count($filters['providers']) . ' ' . \Illuminate\Support\Str::plural('service', count($filters['providers'])) . ' · ' . ($filters['region'] ?? '') : null,
     ]));
     $poll = $me && in_array($status, ['lobby', 'voting', 'exhausted']);
@@ -21,7 +21,7 @@
     <header class="flex items-start justify-between gap-3 sm:items-end">
         <div class="min-w-0">
             <p class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.18em] text-brand-400">
-                <x-icon name="sparkles" class="size-4" />
+                <x-icon name="film-strip" class="size-4" />
                 {{ $isSolo ? 'Decide for me' : 'Movie night' }}
             </p>
             <h1 class="mt-1.5 text-2xl font-extrabold tracking-tight text-white sm:mt-2 sm:text-3xl md:text-4xl">
@@ -48,7 +48,7 @@
                     async share() {
                         if (!navigator.share) return this.copy();
                         try {
-                            await navigator.share({ title: 'Movie night on Envydeo', text: @js('Join my movie night! 🍿 Room ' . $room->code), url: this.url });
+                            await navigator.share({ title: 'Movie night on Envydeo', text: @js('Join my movie night! Room ' . $room->code), url: this.url });
                             $wire.trackShare('invite', 'native');
                         } catch (e) {}
                     }
@@ -306,7 +306,7 @@
                             <x-icon name="heart-solid" class="size-8" />
                         </button>
                     </div>
-                    <p class="mt-3 hidden text-center text-xs text-gray-500 sm:block">Drag the card, tap the buttons, or use the ← → keys.</p>
+                    <p class="mt-3 hidden items-center justify-center gap-1 text-center text-xs text-gray-500 sm:flex">Drag the card, tap the buttons, or use the <x-icon name="arrow-left" class="size-3.5" /> <x-icon name="arrow-right" class="size-3.5" /> keys.</p>
                 </div>
 
                 <div class="space-y-6">

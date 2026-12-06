@@ -9,7 +9,7 @@
                     const blob = await (await fetch(this.url)).blob();
                     const file = new File([blob], 'envydeo-match.png', { type: 'image/png' });
                     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                        await navigator.share({ files: [file], title: 'It’s a match!', text: @js('We picked ' . $title . ' on Envydeo 🍿') });
+                        await navigator.share({ files: [file], title: 'It’s a match!', text: @js('We picked ' . $title . ' on Envydeo') });
                         $wire.trackShare('card', 'native');
                     } else {
                         this.download();

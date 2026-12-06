@@ -31,18 +31,20 @@
         <div x-data="{ reveal: {{ $entry->has_spoilers ? 'false' : 'true' }} }" class="relative mt-3 rounded-2xl rounded-tl-md bg-white/[0.04] px-4 py-3">
             <p class="whitespace-pre-line text-[15px] leading-relaxed text-gray-100 transition" :class="!reveal && 'select-none blur-sm'">{{ $entry->review }}</p>
             @if ($entry->has_spoilers)
-                <button type="button" x-show="!reveal" @click="reveal = true" class="absolute inset-0 grid place-items-center text-xs font-bold text-amber-300">⚠ Spoilers · tap to show</button>
+                <button type="button" x-show="!reveal" @click="reveal = true" class="absolute inset-0 grid place-items-center text-xs font-bold text-amber-300">
+                    <span class="inline-flex items-center gap-1.5"><x-icon name="exclamation-triangle" class="size-4" /> Spoilers · tap to show</span>
+                </button>
             @endif
         </div>
     @endif
 
     <div class="mt-3 flex items-center gap-2 text-xs">
         @if ($isOwner)
-            <span class="rounded-full bg-white/5 px-3 py-1.5 font-semibold text-gray-400">🤝 {{ $entry->likes_count }} {{ $entry->likes_count === 1 ? 'person agrees' : 'people agree' }}</span>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-white/5 px-3 py-1.5 font-semibold text-gray-400"><x-emoji name="handshake" class="size-4" /> {{ $entry->likes_count }} {{ $entry->likes_count === 1 ? 'person agrees' : 'people agree' }}</span>
         @else
             <button type="button" wire:click="toggleLike" aria-pressed="{{ $liked ? 'true' : 'false' }}"
                     class="flex items-center gap-1.5 rounded-full px-3 py-1.5 font-bold ring-1 transition {{ $liked ? 'bg-brand-600/20 text-brand-200 ring-brand-400/40' : 'bg-white/5 text-gray-300 ring-white/10 hover:bg-white/10' }}">
-                🤝 Same{{ $entry->likes_count ? ' · ' . $entry->likes_count : '' }}
+                <x-emoji name="handshake" class="size-4" /> Same{{ $entry->likes_count ? ' · ' . $entry->likes_count : '' }}
             </button>
             @auth
                 <button type="button" @click="$dispatch('open-report', { type: 'diary_entry', id: {{ $entry->id }} })" class="ml-auto text-gray-500 hover:text-white">Report</button>

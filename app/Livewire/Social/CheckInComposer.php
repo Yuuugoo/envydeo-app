@@ -106,7 +106,7 @@ class CheckInComposer extends Component
 
         Activity::record($user, 'checked_in', $checkIn, ['movie' => $this->selected, 'caption' => $checkIn->caption], 'friends');
 
-        // The Locket moment: friends get "Ana is watching Dune 🍿" on their phones.
+        // The Locket moment: friends get "Ana is watching Dune" on their phones.
         $friends = User::whereIn('id', array_diff($graph->friendIds($user), $graph->hiddenIds($user)))
             ->where('notify_friend_checkins', true)->get();
         Notification::send($friends, new FriendCheckedIn($user, $checkIn));

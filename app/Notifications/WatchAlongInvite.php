@@ -14,7 +14,7 @@ class WatchAlongInvite extends SocialNotification
 
     protected function text(): string
     {
-        return 'wants you to watch ' . $this->party->title() . ' together 🎬 Tap to join';
+        return 'wants you to watch ' . $this->party->title() . ' together. Tap to join';
     }
 
     protected function url(): string

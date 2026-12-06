@@ -4,7 +4,7 @@
         $me = auth()->user();
         $tabs = [
             ['label' => 'Home', 'icon' => 'home', 'href' => route('movie.index'), 'active' => request()->routeIs('movie.index', 'feed')],
-            ['label' => 'Movie Night', 'icon' => 'sparkles', 'href' => route('movie-night.index'), 'active' => request()->routeIs('movie-night.*')],
+            ['label' => 'Movie Night', 'icon' => 'film-strip', 'href' => route('movie-night.index'), 'active' => request()->routeIs('movie-night.*')],
             null, // centre "+" (check in)
             ['label' => 'Reviews', 'icon' => 'star-solid', 'href' => route('reviews.index'), 'active' => request()->routeIs('reviews.*')],
             ['label' => 'Profile', 'icon' => 'user', 'href' => route('profile.show', $me->username), 'active' => request()->routeIs('profile.show') && request()->route('username') === $me->username],

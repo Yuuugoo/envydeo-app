@@ -5,19 +5,19 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** A reaction pinned to a second of the title ("😱 at 1:04:12"), or a short text line. */
+/** A reaction pinned to a second of the title (a scream at 1:04:12), or a short text line. */
 class WatchPartyReaction extends Model
 {
     public const UPDATED_AT = null;
 
-    /** key => [emoji, word used in summaries]. */
+    /** key => [colour emoji (App\Support\Emoji), word used in summaries, button label]. */
     public const KINDS = [
-        'scream' => ['😱', 'jumped'],
-        'laugh' => ['😂', 'laughed'],
-        'cry' => ['😭', 'cried'],
-        'fire' => ['🔥', 'loved it'],
-        'mind' => ['🤯', 'mind blown'],
-        'love' => ['❤️', 'awww'],
+        'scream' => ['scream', 'jumped', 'Scary'],
+        'laugh' => ['joy', 'laughed', 'Funny'],
+        'cry' => ['sob', 'cried', 'Sad'],
+        'fire' => ['fire', 'loved it', 'Fire'],
+        'mind' => ['mind-blown', 'mind blown', 'Mind blown'],
+        'love' => ['heart', 'awww', 'Aww'],
     ];
 
     /** How a title page names the peak minute of each reaction. */
@@ -44,6 +44,6 @@ class WatchPartyReaction extends Model
 
     public function emoji(): string
     {
-        return self::KINDS[$this->kind][0] ?? '💬';
+        return self::KINDS[$this->kind][0] ?? 'speech';
     }
 }

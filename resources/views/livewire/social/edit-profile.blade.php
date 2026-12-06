@@ -67,7 +67,7 @@
                 <p class="text-sm text-brand-300" x-data x-init="setTimeout(() => $wire.set('saved', false), 2500)">Saved.</p>
             @endif
             @if (auth()->user()->username)
-                <a href="{{ route('profile.show', auth()->user()->username) }}" class="ml-auto text-sm font-semibold text-gray-400 hover:text-white">View profile →</a>
+                <a href="{{ route('profile.show', auth()->user()->username) }}" class="ml-auto inline-flex items-center gap-1 text-sm font-semibold text-gray-400 hover:text-white">View profile <x-icon name="arrow-right" class="size-3.5" /></a>
             @endif
         </div>
     </form>

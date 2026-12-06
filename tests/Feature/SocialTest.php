@@ -206,7 +206,7 @@ class SocialTest extends TestCase
             ->call('save')->assertHasNoErrors();
 
         $entry = DiaryEntry::firstOrFail();
-        $this->assertSame(['loved', '😍', true, true], [$entry->verdict, $entry->verdictEmoji(), $entry->best_with_friends, $entry->has_spoilers]);
+        $this->assertSame(['loved', 'heart-eyes', true, true], [$entry->verdict, $entry->verdictEmoji(), $entry->best_with_friends, $entry->has_spoilers]);
         $this->assertSame('tonight', $entry->watchedWhen());
         $this->assertTrue(app(Feed::class)->activities($ben)->contains('subject_id', $entry->id));
 
